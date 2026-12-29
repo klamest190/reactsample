@@ -111,7 +111,7 @@ export function Demo({ titel, children }: { titel?: string; children: ReactNode 
  * nur noch Inhalte - `zeilen` ist eine Liste von Zeilen, jede Zeile eine Liste von Zellen.
  *
  * `spalten` setzt zusätzliche Klassen je Spalte, z.B. `font-mono` für eine Codespalte.
- * Sie hält die Lesebreite des Fließtexts. `dicht` verkleinert die Zeilenhöhe für lange Listen.
+ * Sie hält die Lesebreite des Fließtexts, mit `wide:` nutzt sie die ganze Spalte. `dicht` verkleinert die Zeilenhöhe für lange Listen.
  */
 export function Tabelle({
   kopf,
@@ -132,7 +132,7 @@ export function Tabelle({
 
   return (
     <div ref={focusableWhenScrolling} className="overflow-x-auto">
-      <table className={"w-full max-w-3xl text-left text-sm"}>
+      <table className="w-full max-w-3xl text-left text-sm wide:max-w-none">
         {kopf && (
           <thead className="border-b border-slate-300 dark:border-slate-700">
             <tr>
@@ -184,7 +184,7 @@ export function Hinweis({
   const symbole = { info: 'info', warnung: 'warnung', tipp: 'gluehbirne' } as const
 
   return (
-    <div className={`flex gap-2.5 rounded-lg border px-3 py-2.5 text-sm leading-relaxed ${stile[variante]}`}>
+    <div className={`flex max-w-3xl gap-2.5 rounded-lg border px-3 py-2.5 text-sm leading-relaxed ${stile[variante]}`}>
       <Icon name={symbole[variante]} className="mt-0.5 size-4 opacity-80" />
       <div className="min-w-0">{children}</div>
     </div>
@@ -200,9 +200,11 @@ export function Merke({ punkte }: { punkte: ReactNode[] }) {
         <Icon name="stern" className="size-4 text-brand-600 dark:text-brand-400" />
         {t.dasWichtigste}
       </h3>
-      <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+      <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-700 wide:columns-2 wide:gap-x-12 dark:text-slate-300">
         {punkte.map((p, i) => (
-          <li key={i}>{p}</li>
+          <li key={i} className="break-inside-avoid">
+            {p}
+          </li>
         ))}
       </ul>
     </div>

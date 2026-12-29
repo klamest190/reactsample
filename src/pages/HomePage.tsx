@@ -43,7 +43,7 @@ export function Startseite({
   const react = kurs.find((teil) => teil.id === 'react')!
 
   return (
-    <div className="max-w-6xl space-y-14">
+    <div className="max-w-6xl space-y-14 wide:max-w-none">
       <section className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] xl:gap-12">
         <div className="space-y-4">
           <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">{t.heroTitel}</h1>
@@ -457,7 +457,7 @@ function TeilDetail({
         </p>
       )}
       {/* Spalten statt Raster: die Kapitel laufen von oben nach unten, wie man sie liest. */}
-      <ol className="mt-4 gap-x-4 @md:columns-2">
+      <ol className="mt-4 gap-x-4 @md:columns-2 @2xl:columns-3">
         {teil.kapitel.map((k, i) => (
           <li key={k.id} className="break-inside-avoid">
             <a href={'#/' + k.id} className="flex gap-2 rounded-md px-2 py-1.5 text-sm pointer-coarse:py-3 hover:bg-slate-100 dark:hover:bg-slate-800">

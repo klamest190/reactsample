@@ -144,6 +144,7 @@ src/
     reactTestKit.ts          Mini-Testing-Library der React-Übungen (render, click, mockFetch …)
     testRunner.ts            Vitest-Nachbau für TryItTest, act-Ersatz für den Produktions-Build
     jsSandbox.ts tsRunner.ts typeCheck.ts(+ .worker.ts) tailwind.ts tailwindEngine.ts
+    tailwindTheme.ts         liest Dark-Variante und @theme aus index.css für die Engine (verschachtelte Blöcke!)
     CodeBlock.tsx Quiz.tsx Exercises.tsx Text.tsx source.ts insertion.ts useSavedCode.ts
   java/                      Java-Interpreter (lexer, parser, typeChecker, interpreter, library, values) - kein React
   spring/                    Spring Boot auf der Java-Laufzeit - kein React
@@ -239,6 +240,10 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
 - **Eine Breite in Kapiteln:** Die Kapitelspalte ist auf die Lesebreite begrenzt (`max-w-3xl`, Spalte in
   `ChapterPage.tsx`) - Text, Editoren, Hinweise und Tabellen enden an derselben Kante. Ausnahme: die
   Claude-Lektionen mit ihrer geteilten Ansicht.
+- **Breite Bildschirme: Variante `wide:`** (`index.css`; ab 1696px, bei eingeklappter Seitenleiste ab 1440px).
+  Dann nutzt die Kapitelspalte den ganzen Platz: Editoren zeigen die Ausgabe neben dem Code (`data-output` in
+  `EditorFrame.tsx`), Tabellen, Quiz, Glossar, Projekt und Startseite gehen in die Breite. Fließtext und Hinweise
+  behalten `max-w-3xl`. Keine Container-Abfrage um Editoren: `position: fixed` darin würde gefangen.
 - **Kontrast (WCAG AA 4,5:1)**, von `e2e:pages` geprüft. Text auf Weiß/`slate-50`: mindestens
   `text-slate-500`, auf getönten Flächen (`slate-100`, `brand-50` …) `text-slate-600`; im Dunkeln
   `dark:text-slate-400` - also nie `text-slate-400` für Text im hellen Design und nie `slate-500`/`600`

@@ -22,8 +22,8 @@ export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
   const start = Math.max(next, 0)
 
   return (
-    <div className="max-w-3xl space-y-10">
-      <header className="space-y-4">
+    <div className="max-w-3xl space-y-10 wide:max-w-none">
+      <header className="max-w-3xl space-y-4">
         <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
           <TeilSymbol teil="projekt" groesse="gross" />
           {t.projektTitel}
@@ -40,7 +40,7 @@ export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
           // Nur Kapitel als Vorwissen zeigen - der vorherige Schritt ist durch die Reihenfolge klar.
           const vorwissen = schritt.grundlagen.filter((id) => !id.startsWith('projekt-'))
           return (
-            <li key={schritt.id} className="relative pb-8 pl-11 last:pb-0">
+            <li key={schritt.id} className="relative pb-8 pl-11 last:pb-0 wide:grid wide:grid-cols-2 wide:gap-x-12">
               {i < schritte.length - 1 && (
                 <span
                   aria-hidden
@@ -67,7 +67,7 @@ export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
                 </span>
                 <span className="mt-0.5 block text-sm text-slate-600 dark:text-slate-400">{schritt.kurz[sprache]}</span>
               </a>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 wide:mt-1 wide:self-start">
                 <span className="text-xs text-slate-500 dark:text-slate-400">{t.vorwissen}:</span>
                 {vorwissen.map((id) => (
                   <KapitelChip key={id} id={id} />

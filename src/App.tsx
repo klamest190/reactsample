@@ -188,8 +188,9 @@ export default function App() {
 
       {/* Früher max-w-7xl (1280px) und zentriert - auf breiten Monitoren blieben links
           und rechts leere Streifen. Jetzt: Seitenleiste am linken Rand, der Inhalt nimmt
-          den Rest. Die Lesebreite hält der Fließtext selbst (max-w-3xl in P und Liste). */}
-      <div className="flex gap-8 px-4 py-6 sm:px-6 lg:gap-12 lg:px-8">
+          den Rest. Die Lesebreite hält der Fließtext selbst (max-w-3xl in P und Liste).
+          data-nav: read by the wide: variant (index.css). */}
+      <div data-nav={navCollapsed ? 'collapsed' : 'open'} className="flex gap-8 px-4 py-6 sm:px-6 lg:gap-12 lg:px-8">
         <Seitenleiste
           route={route}
           erledigt={erledigt}

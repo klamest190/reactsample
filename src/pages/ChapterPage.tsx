@@ -70,12 +70,13 @@ export function KapitelSeite({
   // starts with its text. The Claude lessons need the width for their terminal (split view
   // from xl), so for them the column only comes at 2xl. Whole class strings for the scanner.
   // Everything else shares one width: text, editors, hints and demos end on the same edge
-  // (the reading width of the body text, max-w-3xl).
+  // (the reading width of the body text, max-w-3xl). With room to spare (wide:) the column takes
+  // all of it: editors put their output next to the code, the text keeps its reading width.
   const spaet = kapitel.teil.bereich === 'tools'
   const raster = spaet
     ? '2xl:grid 2xl:grid-cols-[minmax(0,1fr)_15rem] 2xl:gap-12'
-    : 'xl:grid xl:grid-cols-[minmax(0,48rem)_15rem] xl:gap-12'
-  const spalte = spaet ? 'min-w-0 space-y-10' : 'min-w-0 max-w-3xl space-y-10'
+    : 'xl:grid xl:grid-cols-[minmax(0,48rem)_15rem] xl:gap-12 wide:grid-cols-[minmax(0,1fr)_15rem]'
+  const spalte = spaet ? 'min-w-0 space-y-10' : 'min-w-0 max-w-3xl space-y-10 wide:max-w-none'
   const ohneRand = spaet ? '2xl:hidden' : 'xl:hidden'
   const mitRand = spaet ? 'hidden 2xl:block' : 'hidden xl:block'
   const bereich = kapitel.teil.bereich

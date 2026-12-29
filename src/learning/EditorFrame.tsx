@@ -210,8 +210,9 @@ export function EditorFrame({
     maxLines,
   }
   return (
+    // overflow-clip, not hidden: hidden would become the scroll container of the sticky code.
     // data-running: lets the page test (scripts/e2e-pages.mjs) wait for running editors.
-    <div data-running={running || undefined} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div data-running={running || undefined} className="overflow-clip rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-slate-800">
         <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
           <Icon
@@ -230,7 +231,7 @@ export function EditorFrame({
 
       {task && (
         <div className="border-b border-slate-200 bg-brand-50 px-4 py-3 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-brand-700/15 dark:text-slate-200">
-          {task}
+          <div className="max-w-3xl">{task}</div>
         </div>
       )}
 
@@ -256,12 +257,20 @@ export function EditorFrame({
           {extras}
         </>
       ) : (
-        <>
-          <CodeEditor {...editorProps} />
-          {buttonRow}
-          {extras}
-          {children}
-        </>
+        // Stacked in the reading flow; with room to spare (wide:) the output stands next to the
+        // code, so a change and its result are in view together. The last block fills the height.
+        <div className="wide:grid wide:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
+          {/* Output longer than the code: the code stays in view while scrolling. Not with open
+              tips or a solution - then the column can be taller than the window. */}
+          <div className={`min-w-0 ${hintCount > 0 || showSolution ? '' : 'wide:sticky wide:top-14 wide:self-start'}`}>
+            <CodeEditor {...editorProps} />
+            {buttonRow}
+            {extras}
+          </div>
+          <div data-output className="min-w-0 wide:flex wide:flex-col wide:border-l wide:border-slate-200 wide:*:last:grow dark:wide:border-slate-800">
+            {children}
+          </div>
+        </div>
       )}
     </div>
   )

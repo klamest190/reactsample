@@ -226,7 +226,7 @@ export function Workbench({ id, title, files, entry, typed }: Props) {
         className={
           fullscreen
             ? 'grid min-h-0 flex-1 lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]'
-            : 'grid md:grid-cols-[12rem_minmax(0,1fr)]'
+            : 'grid md:grid-cols-[12rem_minmax(0,1fr)] wide:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)]'
         }
       >
         {/* Dateien */}
@@ -337,7 +337,7 @@ export function Workbench({ id, title, files, entry, typed }: Props) {
           className={
             fullscreen
               ? 'flex min-w-0 flex-col border-t border-slate-200 lg:min-h-0 lg:border-t-0 dark:border-slate-800'
-              : 'border-t border-slate-200 md:col-span-2 dark:border-slate-800'
+              : 'min-w-0 border-t border-slate-200 md:col-span-2 wide:col-span-1 wide:border-t-0 wide:border-l dark:border-slate-800'
           }
         >
           <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 dark:bg-slate-800">
@@ -360,7 +360,7 @@ export function Workbench({ id, title, files, entry, typed }: Props) {
               <p className="mt-1 text-xs opacity-80">{t.letzterStand}</p>
             </div>
           )}
-          <div ref={containerRef} data-preview className={fullscreen ? 'h-144 lg:h-auto lg:min-h-0 lg:flex-1' : 'h-144'} />
+          <div ref={containerRef} data-preview className={fullscreen ? 'h-144 lg:h-auto lg:min-h-0 lg:flex-1' : 'h-144 wide:h-160'} />
           <div ref={focusableWhenScrolling} className={fullscreen ? 'max-h-40 shrink-0 overflow-y-auto' : 'max-h-40 overflow-y-auto'}>
             <Console lines={lines} />
           </div>

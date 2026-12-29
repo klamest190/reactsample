@@ -272,6 +272,21 @@ if (!filter) {
     await close()
   })
 
+  await check('Breiter Bildschirm: Ausgabe steht neben dem Code', async () => {
+    const sideBySide = (page) =>
+      page.evaluate(() => {
+        const output = document.querySelector('main [data-output]')
+        return output.getBoundingClientRect().left >= output.previousElementSibling.getBoundingClientRect().right - 1
+      })
+    const { page, close } = await openPage('js-variablen', { language: 'de', theme: 'light', width: 1900 })
+    expect(await sideBySide(page), 'bei 1900px untereinander')
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow <= 0, `${overflow}px zu breit`)
+    await page.setViewportSize({ width: 1300, height: 900 })
+    expect(!(await sideBySide(page)), 'bei 1300px nebeneinander')
+    await close()
+  })
+
   await check('Playground führt Code aus', async () => {
     const { page, errors, close } = await openPage('playground/javascript', { language: 'de', theme: 'light', width: 1300 })
     // A template with output, then run - by role and exact name: has-text would also match

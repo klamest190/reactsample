@@ -68,8 +68,9 @@ export function Glossar({ ziel }: { ziel?: string }) {
 
       {sichtbar.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t.sucheKeineTreffer}</p>}
 
-      {/* Entries separated by lines, not boxes: a list to read, on the reading width of the chapters. */}
-      <dl className="max-w-3xl divide-y divide-slate-200 dark:divide-slate-800">
+      {/* Entries separated by lines, not boxes: a list to read, on the reading width of the
+          chapters. With room to spare (wide:) the code stands next to its explanation. */}
+      <dl className="max-w-3xl divide-y divide-slate-200 wide:max-w-none dark:divide-slate-800">
         {sichtbar.map((eintrag) => (
           <div
             key={eintrag.id}
@@ -85,12 +86,16 @@ export function Glossar({ ziel }: { ziel?: string }) {
                 <span className="text-sm text-slate-500 dark:text-slate-400">{eintrag.deutsch}</span>
               )}
             </dt>
-            <dd className="space-y-3 leading-relaxed text-slate-700 dark:text-slate-300">
+            <dd className="grid grid-cols-1 gap-3 leading-relaxed wide:grid-cols-2 wide:grid-rows-[auto_1fr] wide:gap-x-12 text-slate-700 dark:text-slate-300">
               <p className="max-w-2xl">
                 <Text text={eintrag.erklaerung[sprache]} />
               </p>
-              {eintrag.code && <CodeBlock code={eintrag.code} language={eintrag.sprache} />}
-              <div className="flex flex-wrap items-center gap-1.5">
+              {eintrag.code && (
+                <div className="min-w-0 wide:col-start-2 wide:row-span-2 wide:row-start-1">
+                  <CodeBlock code={eintrag.code} language={eintrag.sprache} />
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-1.5 self-start">
                 <span className="text-xs text-slate-500 dark:text-slate-400">{t.glossarMehr}</span>
                 {eintrag.kapitel.map((id) => (
                   <KapitelChip key={id} id={id} />

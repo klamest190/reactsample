@@ -3,6 +3,7 @@ import projektCss from '../index.css?raw'
 import themeCss from 'tailwindcss/theme.css?raw'
 import utilitiesCss from 'tailwindcss/utilities.css?raw'
 import type { Suggestion } from './suggestions'
+import { ownTheme } from './tailwindTheme'
 
 /**
  * Tailwind im Browser - mit derselben Engine, die Vite beim Bauen benutzt (Paket `tailwindcss`).
@@ -17,7 +18,7 @@ import type { Suggestion } from './suggestions'
  * (Brand-Farben, Dark-Mode-Variante). Preflight fehlt absichtlich - das hat die Seite schon.
  */
 
-const own = [...(projektCss.match(/@custom-variant[^;]+;/g) ?? []), ...(projektCss.match(/@theme\s*\{[^}]*\}/g) ?? [])].join('\n')
+const own = ownTheme(projektCss)
 
 const INPUT = `@import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);

@@ -26,6 +26,20 @@
    alle "dark:"-Utilities schalten mit. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* wide: room for two columns inside a chapter (editor next to its output). Big screens always,
+   medium ones as soon as the sidebar is collapsed (data-nav in App.tsx). No container query:
+   containment would trap position: fixed (full screen of the workbench, dialogs in previews). */
+@custom-variant wide {
+  @media (width >= 106rem) {
+    @slot;
+  }
+  @media (90rem <= width < 106rem) {
+    [data-nav='collapsed'] & {
+      @slot;
+    }
+  }
+}
+
 /* Design-Tokens. Alles unter @theme wird zu CSS-Variablen UND zu Utilities,
    z.B. --color-brand-500 -> bg-brand-500 / text-brand-500 / border-brand-500 */
 @theme {
