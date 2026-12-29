@@ -19,6 +19,7 @@ export const MONACO_LANGUAGES = {
   docker: 'dockerfile',
   yaml: 'yaml',
   properties: 'ini',
+  http: 'plaintext',
   sql: 'sql',
 } as const satisfies Record<EditorLanguage, string>
 
@@ -41,6 +42,7 @@ export const EXTENSIONS = {
   docker: 'dockerfile',
   yaml: 'yaml',
   properties: 'ini',
+  http: 'http',
   sql: 'sql',
 } as const satisfies Record<EditorLanguage, string>
 

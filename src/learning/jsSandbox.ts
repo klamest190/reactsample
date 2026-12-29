@@ -58,6 +58,8 @@ export type SpringTestSpec = {
   http?: string
   expression?: string
   expected?: unknown
+  /** Settings for this test only, they win over the application.properties of the editor. */
+  properties?: string
 }
 
 /**

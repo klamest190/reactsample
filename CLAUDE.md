@@ -101,8 +101,11 @@ src/
     practice/businessApp/    Beispiel-App (Seiten, Komponenten, Store) für das BusinessApp-Kapitel
     exercises/               Zusatzübungen je Teil (index.ts lädt pro Teil nach), types.ts
     playground/              Vorlagen + Bausteine je Teil, locations.ts, types.ts
-    project/                 ToDo-Projekt: meta.ts (Titel, Vorwissen), ProjectStep.tsx, steps/ (Inhalte:
+    project/                 ToDo-Projekt: meta.ts (Titel, Vorwissen), ProjectStep.tsx (Seite für beide Projekte), steps/ (Inhalte:
                              code.ts, tests.ts, basics.ts 1-5, hooks.ts 6-11, advanced.ts 12-14, challenge.ts 15)
+    apiProject/              Teil 12, das Backend zur ToDo-App in 9 Schritten: meta.ts, code.ts (Lösungen; withBug baut
+                             die fehlerhaften Fassungen für Schritt 7), steps/ (basics 1-3, rules 4-7, finish 8-9),
+                             guideSteps.ts + LocalGuide.tsx (Anleitung mit echtem Spring Boot, auf #/api-projekt)
     claude/                  Teile 10 + 11 (Claude Code): Lektionsinhalte als DATEN (Metadaten in parts/claude.ts
                              und parts/claudeAdvanced.ts): types.ts (Lesson, LessonBlock, LessonTask, LessonQuestion),
                              curriculum.ts (lessons in Kursreihenfolge, lessonById, lessonCompleted), je Lektion eine
@@ -122,6 +125,7 @@ src/
     TryItTest.tsx            eigene Tests schreiben (Vitest-Nachbau + echte Testing Library, testRunner.ts)
     TryItJava.tsx            Java über src/java (lazy geladen)
     TryItSpring.tsx          Spring über src/spring: Server-Log, HTTP-Client, Beans
+    TryItHttp.tsx            Tests für eine fertige API schreiben (Modus http, src/spring/httpTests.ts)
     TryItDocker.tsx          Dockerfile- und Compose-Editor über src/docker
     TryItSql.tsx             SQL über src/sql, darüber SqlDataPanel.tsx (Beispieldaten)
     Workbench.tsx            Mehrdatei-Editor (Full-Stack-Kapitel, BusinessApp)
@@ -147,7 +151,8 @@ src/
     tailwindTheme.ts         liest Dark-Variante und @theme aus index.css für die Engine (verschachtelte Blöcke!)
     CodeBlock.tsx Quiz.tsx Exercises.tsx Text.tsx source.ts insertion.ts useSavedCode.ts
   java/                      Java-Interpreter (lexer, parser, typeChecker, interpreter, library, values) - kein React
-  spring/                    Spring Boot auf der Java-Laufzeit - kein React
+  spring/                    Spring Boot auf der Java-Laufzeit - kein React; httpTests.ts: Anfragen der Lernenden gegen
+                             die richtige und fehlerhafte APIs
   docker/                    Docker-Simulator (build, compose, cli, yaml) - kein React
   sql/                       PostgreSQL via PGlite im Worker (engine, client, check, dataset) - kein React
   claude/                    Claude-Code-Simulator - kein React: session.ts (Zustandsmaschine shell/login/repl/
@@ -160,7 +165,8 @@ src/
   selftest/                  main.ts (Seite für e2e:content), checks.ts (Prüfung je Modus),
                              results.ts (RuntimeResult, ContentResult, runCases - gemeinsam für alle Laufzeiten),
                              tryItUsages.ts (liest <TryIt id mode typed preview> aus den Kapitelquellen),
-                             java|backend|sql.content.test.ts (Vitest: Laufzeit-Selbsttests + alle Beispiele in Node)
+                             projectSteps.ts (prüft die Schritte des API-Projekts ohne Browser),
+                             java|backend|sql|apiProject.content.test.ts (Vitest: Laufzeit-Selbsttests + alle Beispiele in Node)
 ```
 
 Laufzeiten (`java/`, `spring/`, `docker/`, `sql/`) kennen kein React und kein DOM, damit sie auch in
@@ -214,6 +220,9 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
   Fakten zu Claude Code gegen code.claude.com/docs prüfen - Befehle und Aliase ändern sich oft
   (Stand 2026-10: `/cost` ist Alias von `/usage`, „gebündelte Skills“ statt „System-Skills“, Kontextfenster
   aktueller Modelle 1 Mio. Tokens, für harte Verbote Deny-Regeln statt Hooks). Keine Zahl „Zeichen pro Token“ lehren.
+- **Zwei Projekte:** `PROJECT_PARTS` in `course/parts/types.ts` nennt die Teile mit Übersichtsseite (Route = ID des
+  Teils), ihre Texte stehen in `messages.ts` unter `projekte`. Nie auf `'projekt'` vergleichen, sondern `isProjectPart`.
+  Spring-Tests können je Test eigene `properties` setzen (gewinnen über die application.properties des Editors).
 - **`TryIt`-IDs** sind kursweit eindeutig (Schlüssel für gespeicherten Code und Fortschritt).
 - **Neuer Editor-Modus**: in `learning/modes.ts` eintragen, Props in `TryIt.tsx`, Editor als
   `TryIt<Name>.tsx` - `const { code, frame } = useEditor(props)`, dann `<EditorFrame {...frame} kind=… run=…>`;

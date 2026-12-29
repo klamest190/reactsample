@@ -7,7 +7,7 @@ import { useTheme } from './context/ThemeContext'
 import { useHashRoute } from './hooks/useHashRoute'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useSprache, useTexte, type Sprache } from './i18n/LanguageContext'
-import { alleKapitel } from './course/course'
+import { alleKapitel, isProjectPart } from './course/course'
 import { Startseite } from './pages/HomePage'
 
 // Der Playground bringt viele Bausteine mit - er wird erst geladen, wenn man ihn öffnet.
@@ -91,8 +91,8 @@ export default function App() {
       ? `${kapitel.nummer} ${kapitel.titel[sprache]}`
       : seite === 'glossar'
         ? t.glossar
-        : seite === 'projekt'
-          ? t.projekt
+        : isProjectPart(seite)
+          ? t.projekte[seite].name
           : seite === 'playground'
             ? t.playground
             : ''
@@ -217,8 +217,8 @@ export default function App() {
               />
             ) : seite === 'glossar' ? (
               <Glossar ziel={glossarZiel} />
-            ) : seite === 'projekt' ? (
-              <ProjektUebersicht erledigt={erledigt} />
+            ) : isProjectPart(seite) ? (
+              <ProjektUebersicht key={seite} projekt={seite} erledigt={erledigt} />
             ) : seite === 'playground' ? (
               <Playground teil={unterseite} />
             ) : (

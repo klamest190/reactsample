@@ -7,11 +7,13 @@ import { projektTeil } from './parts/project'
 import { javaTeil } from './parts/java'
 import { backendTeil } from './parts/backend'
 import { sqlTeil } from './parts/sql'
+import { apiProjektTeil } from './parts/apiProject'
 import { claudeTeil } from './parts/claude'
 import { claudeAdvancedTeil } from './parts/claudeAdvanced'
 import type { Bereich, Kapitel, Teil } from './parts/types'
 
-export type { Bereich, Kapitel, Teil } from './parts/types'
+export { isProjectPart, PROJECT_PARTS } from './parts/types'
+export type { Bereich, Kapitel, ProjectPartId, Teil } from './parts/types'
 
 /**
  * Die Kursstruktur als Daten - in beiden Sprachen.
@@ -30,8 +32,11 @@ export type { Bereich, Kapitel, Teil } from './parts/types'
 /** Reihenfolge der Bereiche in Seitenleiste und Startseite. */
 export const BEREICHE: Bereich[] = ['frontend', 'backend', 'tools']
 
-/** The parts in course order - numbering and navigation follow this list. */
-export const kurs: Teil[] = [javascriptTeil, typescriptTeil, reactTeil, hooksTeil, praxisTeil, projektTeil, javaTeil, backendTeil, sqlTeil, claudeTeil, claudeAdvancedTeil]
+/**
+ * The parts in course order - navigation follows this list. The API project came later: it stands at the
+ * end of the backend, but has number 12 so the chapter numbers of parts 10 and 11 stay the same.
+ */
+export const kurs: Teil[] = [javascriptTeil, typescriptTeil, reactTeil, hooksTeil, praxisTeil, projektTeil, javaTeil, backendTeil, sqlTeil, apiProjektTeil, claudeTeil, claudeAdvancedTeil]
 
 /**
  * Der rote Faden: was ein Kapitel voraussetzt. Steht hier gesammelt statt in jedem

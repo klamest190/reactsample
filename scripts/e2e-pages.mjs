@@ -33,12 +33,12 @@ const ids = (text, pattern) => [...new Set([...text.matchAll(pattern)].map((m) =
 // Chapters: one file per part (src/course/parts/), a chapter's id at six spaces. Project steps
 // have their own list, playgrounds name their part (teil: 'javascript').
 const chapters = ids(readAll('src/course/parts'), /^ {6}id: '([a-z0-9-]+)'/gm)
-const steps = ids(fs.readFileSync(path.join(root, 'src/course/project/meta.ts'), 'utf8'), /^ {4}id: '(projekt-[a-z0-9-]+)'/gm)
+const steps = ['project', 'apiProject'].flatMap((dir) => ids(fs.readFileSync(path.join(root, `src/course/${dir}/meta.ts`), 'utf8'), /^ {4}id: '((?:projekt|api)-[a-z0-9-]+)'/gm))
 const playgrounds = ids(readAll('src/course/playground'), /^ {2}teil: '([a-z0-9-]+)'/gm)
-const routes = ['', 'glossar', 'projekt', ...chapters, ...steps, ...playgrounds.map((teil) => 'playground/' + teil)].filter((route) =>
+const routes = ['', 'glossar', 'projekt', 'api-projekt', ...chapters, ...steps, ...playgrounds.map((teil) => 'playground/' + teil)].filter((route) =>
   route.startsWith(filter),
 )
-if (!filter && (chapters.length < 50 || steps.length < 10 || playgrounds.length < 9)) {
+if (!filter && (chapters.length < 50 || steps.length < 24 || playgrounds.length < 9)) {
   throw new Error(`Routen nicht gefunden (${chapters.length} Kapitel, ${steps.length} Projektschritte, ${playgrounds.length} Playgrounds) - hat sich die Ablage geändert?`)
 }
 

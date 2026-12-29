@@ -6,7 +6,7 @@ import type { IconName } from './Icon'
  *
  * `kuerzel` statt Icon für die beiden Sprachen, die man an ihrem Kürzel erkennt (JS, TS).
  * The colour does not come from the part but from its area: one colour per line of the
- * route map on the start page (see BEREICH_STIL). Eleven colours for eleven parts sorted
+ * route map on the start page (see BEREICH_STIL). A colour for every part sorted
  * nothing - three colours for three areas say where a part belongs.
  */
 export const TEIL_STIL: Record<string, { icon: IconName; kuerzel?: string }> = {
@@ -19,6 +19,7 @@ export const TEIL_STIL: Record<string, { icon: IconName; kuerzel?: string }> = {
   java: { icon: 'tasse' },
   backend: { icon: 'server' },
   sql: { icon: 'datenbank' },
+  'api-projekt': { icon: 'checkliste' },
   claude: { icon: 'terminal' },
   'claude-advanced': { icon: 'puzzle' },
 }

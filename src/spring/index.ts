@@ -38,6 +38,8 @@ export type SpringTest = {
   /** A Java expression checked afterwards; `context` (the ApplicationContext) and `output` are available. */
   expression?: string
   expected?: unknown
+  /** Settings only for this test - they win over application.properties, like command line arguments. */
+  properties?: string
 }
 
 export type Exchange = { request: HttpRequest; response: HttpResponse; mismatch: Mismatch | null }
@@ -225,7 +227,7 @@ function runTest(source: string, test: SpringTest, options: Options, language: L
   const result = (message = ''): TestResult => ({ name: test.name, ok: !message, message })
   let started
   try {
-    started = springStart(source, options)
+    started = springStart(source, test.properties ? { ...options, properties: withOverrides(options.properties, test.properties) } : options)
   } catch (error) {
     return result(t.testCrashed(errorText(error, language)))
   }
@@ -261,6 +263,12 @@ function runTest(source: string, test: SpringTest, options: Options, language: L
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** The settings of a test go to the end of the first document (before a `#---`), where the last value of a key wins. */
+function withOverrides(properties: string | undefined, overrides: string): string {
+  const [base, ...documents] = (properties ?? '').split(/^(?=[ \t]*#---[ \t]*$)/m)
+  return [base + '\n' + overrides + '\n', ...documents].join('')
+}
 
 /** Spring Boot's failure report: the analysis block, or "Application run failed". */
 function reportFailure(app: SpringApp, failure: StartupFailure, language: Language) {

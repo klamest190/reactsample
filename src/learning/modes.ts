@@ -10,14 +10,14 @@ import type { HighlightMode } from './highlight'
  */
 
 /** Alle Modi von <TryIt modus="…">. */
-export const MODES = ['js', 'ts', 'react', 'test', 'java', 'spring', 'dockerfile', 'compose', 'sql'] as const
+export const MODES = ['js', 'ts', 'react', 'test', 'java', 'spring', 'dockerfile', 'compose', 'sql', 'http'] as const
 export type Mode = (typeof MODES)[number]
 
-/** Übungen: der Test-Modus hat eine eigene Form (Varianten), die es nur im Kapitel gibt. */
-export type ExerciseMode = Exclude<Mode, 'test'>
+/** Übungen: die Test-Modi (React: test, API: http) haben eine eigene Form (Varianten), die es nur im Kapitel gibt. */
+export type ExerciseMode = Exclude<Mode, 'test' | 'http'>
 
 /** Playgrounds: Docker übt man im Terminal und in den Editoren der Kapitel 8.8 bis 8.10. */
-export type PlaygroundMode = Exclude<Mode, 'test' | 'dockerfile' | 'compose'>
+export type PlaygroundMode = Exclude<Mode, 'test' | 'http' | 'dockerfile' | 'compose'>
 
 /** Jede Sprache eines Editors: wie sie eingefärbt wird und womit ein Zeilenkommentar beginnt. */
 export const EDITOR_LANGUAGES = {
@@ -29,6 +29,7 @@ export const EDITOR_LANGUAGES = {
   docker: { highlight: 'config', comment: '#' },
   yaml: { highlight: 'config', comment: '#' },
   properties: { highlight: 'config', comment: '#' },
+  http: { highlight: 'config', comment: '#' },
   sql: { highlight: 'sql', comment: '--' },
 } as const satisfies Record<string, { highlight: HighlightMode; comment: string }>
 
@@ -49,6 +50,7 @@ export const KINDS = {
   Spring: { text: 'SPRING', classes: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300', language: 'spring' },
   Docker: { text: 'DOCKERFILE', classes: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300', language: 'docker' },
   Compose: { text: 'COMPOSE', classes: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300', language: 'yaml' },
+  Http: { text: 'HTTP', classes: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', language: 'http' },
   SQL: { text: 'SQL', classes: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300', language: 'sql' },
 } as const satisfies Record<string, { text: string; classes: string; language: EditorLanguage }>
 

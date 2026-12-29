@@ -117,6 +117,7 @@ Der Fortschritt („Kapitel abschließen“) und der Code in den Editoren werden
 | **9 · Datenbanken: SQL mit PostgreSQL** 🐘 | Tabellen & SELECT · Filtern mit WHERE · Zählen & Gruppieren · JOIN · Daten ändern & Transaktionen · Tabellen entwerfen (CREATE TABLE, Indizes) · Unterabfragen, CTEs & Window Functions |
 | **10 · Claude Code: Grundlagen** 🤖 | Wie KI-Agenten arbeiten · Setup & Grundlagen · Slash-Commands · Kontext & Dateien (CLAUDE.md, `@`) · Gute Aufträge formulieren · Agentic Loop & Tools (Erlaubnisse, Modi, Regeln) · Git-Workflows & Checkpoints |
 | **11 · Claude Code: Erweitern & Automatisieren** 🧩 | Einstellungen · Hooks · **Skills** · Subagents · MCP · Plugins & Marketplaces · Headless & CI · Sicher arbeiten · **Praxisprojekt: ein Feature von Anfang bis Ende** |
+| **12 · Projekt: ToDo-API** 🧾 | Datenmodell in Java · REST-API · Datenbank · Eingaben prüfen · Saubere Fehler · Regeln & Konfiguration · **Eigene Tests für die API** · Docker Compose · **Challenge: Ausgaben-API** · Anleitung für den eigenen Rechner |
 
 Teil 7 ist **eigenständig**: Er setzt keinen der Teile 1-6 voraus und benutzt nichts daraus. Die
 Querverweise dorthin sind Vergleiche, keine Voraussetzungen. Teil 8 setzt Teil 7 voraus (Klassen,
@@ -125,12 +126,14 @@ Teil 9 steht wieder für sich: SQL braucht keine Programmiersprache. Die Verweis
 Docker zeigen nur, wo das Wissen im Backend gebraucht wird.
 Die Teile 10 und 11 stehen im eigenen Bereich „Werkzeuge“ und setzen nur das Arbeiten im Terminal voraus
 („Lokal entwickeln“ aus Teil 5); Teil 11 baut auf Teil 10 auf.
+Teil 12 wendet die Teile 7 bis 9 an. Er steht in der Navigation am Ende des Backends und hat nur deshalb die
+Nummer 12, damit sich die Kapitelnummern der Teile 10 und 11 nicht verschieben.
 
 Zum Nachschlagen gibt es außerdem:
 
 - **🔍 Suche** (`Strg`/`⌘` + `K`) über Kapitel, Stichworte, Glossar und Projektschritte
 - **📚 Glossar** mit rund 50 Begriffen (`#/glossar/closure` springt direkt zu einem Eintrag)
-- **🧵 Projektübersicht** (`#/projekt`) mit dem Vorwissen jedes Schritts
+- **🧵 Projektübersichten** (`#/projekt`, `#/api-projekt`) mit dem Vorwissen jedes Schritts
 - **🛝 Playground** (`#/playground/<teil>`) - siehe [Der Playground](#der-playground)
 
 ### Das ToDo-Projekt
@@ -139,6 +142,20 @@ Jeder Schritt startet mit der **Lösung des vorherigen** - man kann also überal
 folgen denselben Konventionen, die die Tests prüfen: Eingabefeld „What needs to be done?“, Knopf „Add“,
 `<li>` mit Checkbox und Klasse `done`, Löschknopf ✕, Filter All/Open/Done mit `aria-pressed`,
 „n open“, „Clear done“ und der `localStorage`-Schlüssel `todos`.
+
+### Das API-Projekt
+
+Teil 12 baut in 9 Schritten das Backend dazu: `GET/POST /api/todos`, `PATCH /{id}/toggle`, `DELETE /{id}` und
+`DELETE /done`. Inhalte in `src/course/apiProject/`, dieselbe Schrittseite wie beim ToDo-Projekt.
+
+- **Schritt 7 dreht die Rollen um** (`modus="http"`, `TryItHttp.tsx`): Die Lernenden schreiben Anfragen mit
+  erwarteten Antworten. Sie laufen gegen die richtige API und gegen acht Fassungen mit je einem Fehler - jede
+  muss auffallen. Die Fassungen entstehen mit `withBug` aus der Lösung von Schritt 6.
+- **Die Übersichtsseite endet mit einer Anleitung** (`guideSteps.ts`), wie die API mit echtem Spring Boot,
+  PostgreSQL und Docker auf dem eigenen Rechner läuft.
+- `npm test -- apiProject` prüft alle Schritte in Sekunden: Lösung grün, Startcode rot, alle Fehler gefunden.
+- Zusätzlich liefen die Lösungen der Schritte 2-6 und 9 mit denselben HTTP-Tests in echtem Spring Boot 4.2
+  (H2 statt PostgreSQL, Dezember 2026, einmalig von Hand).
 
 ## Projektstruktur
 
@@ -208,7 +225,8 @@ src/
       schritte/            Einleitung, Anforderungen, Start, Lösung, Tests und Tipps pro Schritt
         code.ts tests.ts   Code-Bausteine der Lösungen und gemeinsame Tests
         grundlagen.ts hooks.ts fortgeschritten.ts challenge.ts   Schritte 1-5, 6-11, 12-14, 15
-      ProjektSchritt.tsx   Eine Seite für alle Schritte
+      ProjektSchritt.tsx   Eine Seite für alle Schritte beider Projekte
+    apiProject/            Teil 12: meta.ts, code.ts, steps/ und die Anleitung für den eigenen Rechner
     js/ typescript/ react/ hooks/ praxis/
       Name.tsx             Kapiteltext Deutsch
       Name.en.tsx          Kapiteltext Englisch
@@ -433,7 +451,8 @@ falscher Fehler wäre schlimmer als ein übersehener.
 **Was nachgebaut ist,** weil der Kurs es erklärt: int-Überlauf, abschneidende `int`-Division,
 `ArithmeticException` bei `/ 0`, Standardwerte von Feldern, der String-Pool (`==` vs. `equals`),
 dynamische Bindung, Autoboxing, das Java-Ausgabeformat für `double` (`1.0`, `1.0E10`) und
-`[I@1b6d2f1d` für Arrays ohne `Arrays.toString`.
+`[I@1b6d2f1d` für Arrays ohne `Arrays.toString`. `HashSet` und `HashMap` benutzen eigene `equals`- und
+`hashCode`-Methoden, `Comparator` kann `reversed()` und `thenComparing()`.
 
 **Was fehlt:** Threads, Dateizugriff, `Scanner` (es gibt keine Tastatureingabe), Pakete über mehrere
 Dateien, anonyme und innere Klassen, `try`-with-resources. Die Laufzeit sagt es, wenn etwas davon

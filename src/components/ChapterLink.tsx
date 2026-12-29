@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
-import { alleKapitel } from '../course/course'
+import { alleKapitel, isProjectPart } from '../course/course'
 
 /**
  * Link auf ein anderes Kapitel - per id oder Nummer ("1.6").
@@ -19,8 +19,8 @@ export function Verweis({ id, nr, children }: { id?: string; nr?: string; childr
       className="text-brand-700 underline decoration-brand-300 decoration-dotted underline-offset-2 hover:decoration-solid dark:text-brand-400"
     >
       {children ??
-        (kapitel.teil.id === 'projekt'
-          ? `${t.projekt}, ${t.schrittNr(kapitel.teil.kapitel.findIndex((k) => k.id === kapitel.id) + 1)}`
+        (isProjectPart(kapitel.teil.id)
+          ? `${t.projekte[kapitel.teil.id].name}, ${t.schrittNr(kapitel.teil.kapitel.findIndex((k) => k.id === kapitel.id) + 1)}`
           : `${t.kapitelKlein} ${kapitel.nummer}`)}
     </a>
   )

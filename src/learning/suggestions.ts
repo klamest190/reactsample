@@ -302,7 +302,7 @@ export function suggestionsFor(editor: EditorLanguage, language: Sprache): Sugge
       : editor === 'spring' ? [...SPRING, ...JAVA]
       : editor === 'docker' ? DOCKERFILE
       : editor === 'yaml' ? COMPOSE
-      : editor === 'properties' ? []
+      : editor === 'properties' || editor === 'http' ? []
       : editor === 'sql' ? SQL
       : editor === 'react' ? [...REACT, ...JAVASCRIPT]
       : editor === 'ts' ? [...TYPESCRIPT, ...JAVASCRIPT]

@@ -13,6 +13,8 @@ import { TryItTest } from './TryItTest'
 
 // Part 8 - loaded only when such an editor appears (they bring the Spring runtime and the Docker simulator).
 const TryItSpring = lazy(() => import('./TryItSpring').then((m) => ({ default: m.TryItSpring })))
+// Part 12 - the learners test an API, on the Spring runtime as well.
+const TryItHttp = lazy(() => import('./TryItHttp').then((m) => ({ default: m.TryItHttp })))
 const TryItDocker = lazy(() => import('./TryItDocker').then((m) => ({ default: m.TryItDocker })))
 // Part 9 - brings PostgreSQL (PGlite) along, see src/sql/.
 const TryItSql = lazy(() => import('./TryItSql').then((m) => ({ default: m.TryItSql })))
@@ -120,14 +122,24 @@ export type SqlProps = CommonProps & {
   tests?: SqlTest[]
 }
 
+export type HttpTestProps = CommonProps & {
+  mode: 'http'
+  /** The API under test (Java), shown read-only, and its application.properties. */
+  api: string
+  properties?: string
+  /** Faulty versions of the API. The learner's tests have to notice every one of them. */
+  variants: { name: Zweisprachig; code: string }[]
+}
+
 /** Die Props aller Modi - `modus` entscheidet, welcher Editor erscheint. */
-export type TryItProps = JsProps | ReactProps | TestProps | JavaProps | SpringProps | DockerProps | SqlProps
+export type TryItProps = JsProps | ReactProps | TestProps | JavaProps | SpringProps | DockerProps | SqlProps | HttpTestProps
 
 export function TryIt(props: TryItProps) {
   if (props.mode === 'react') return <TryItReact {...props} />
   if (props.mode === 'test') return <TryItTest {...props} />
   if (props.mode === 'java') return <TryItJava {...props} />
   if (props.mode === 'spring') return <Suspense fallback={<Loading />}><TryItSpring {...props} /></Suspense>
+  if (props.mode === 'http') return <Suspense fallback={<Loading />}><TryItHttp {...props} /></Suspense>
   if (props.mode === 'dockerfile' || props.mode === 'compose') return <Suspense fallback={<Loading />}><TryItDocker {...props} /></Suspense>
   if (props.mode === 'sql') return <Suspense fallback={<Loading />}><TryItSql {...props} /></Suspense>
   return <TryItJs {...props} />

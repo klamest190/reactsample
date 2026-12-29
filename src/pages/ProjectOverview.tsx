@@ -4,17 +4,19 @@ import { StationDot } from '../components/StationDot'
 import { ButtonLink } from '../components/Ui'
 import { KapitelChip, Verweis } from '../components/ChapterLink'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
-import { alleKapitel } from '../course/course'
+import { alleKapitel, type ProjectPartId } from '../course/course'
+import { LocalGuide } from '../course/apiProject/LocalGuide'
 
 /**
- * Überblick über das ToDo-Projekt: alle Schritte mit ihrem Vorwissen, drawn like a line of the
+ * Überblick über ein Projekt (ToDo-App oder ToDo-API): alle Schritte mit ihrem Vorwissen, drawn like a line of the
  * route map on the start page - one station per step, the travelled stretch solid, the rest dashed.
  * Nichts ist gesperrt - man kann bei jedem Schritt einsteigen.
  */
-export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
+export function ProjektUebersicht({ projekt, erledigt }: { projekt: ProjectPartId; erledigt: string[] }) {
   const { sprache } = useSprache()
   const t = useTexte()
-  const schritte = alleKapitel.filter((k) => k.teil.id === 'projekt')
+  const schritte = alleKapitel.filter((k) => k.teil.id === projekt)
+  const ids = new Set(schritte.map((k) => k.id))
   const area = schritte[0].teil.bereich
   const style = BEREICH_STIL[area]
   // The first open step - "you are here" and the target of the button. -1: everything done.
@@ -25,10 +27,10 @@ export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
     <div className="max-w-3xl space-y-10 wide:max-w-none">
       <header className="max-w-3xl space-y-4">
         <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          <TeilSymbol teil="projekt" groesse="gross" />
-          {t.projektTitel}
+          <TeilSymbol teil={projekt} groesse="gross" />
+          {t.projekte[projekt].titel}
         </h1>
-        <p className="text-xl text-slate-600 dark:text-slate-400">{t.projektText}</p>
+        <p className="text-xl text-slate-600 dark:text-slate-400">{t.projekte[projekt].text}</p>
         <ButtonLink href={'#/' + schritte[start].id} groesse="gross">
           {start === 0 ? t.projektStarten : t.projektWeiter(start + 1)}
         </ButtonLink>
@@ -38,7 +40,7 @@ export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
         {schritte.map((schritt, i) => {
           const fertig = erledigt.includes(schritt.id)
           // Nur Kapitel als Vorwissen zeigen - der vorherige Schritt ist durch die Reihenfolge klar.
-          const vorwissen = schritt.grundlagen.filter((id) => !id.startsWith('projekt-'))
+          const vorwissen = schritt.grundlagen.filter((id) => !ids.has(id))
           return (
             <li key={schritt.id} className="relative pb-8 pl-11 last:pb-0 wide:grid wide:grid-cols-2 wide:gap-x-12">
               {i < schritte.length - 1 && (
@@ -78,11 +80,15 @@ export function ProjektUebersicht({ erledigt }: { erledigt: string[] }) {
         })}
       </ol>
 
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        <Icon name="laptop" className="mr-1.5 inline size-4 align-[-3px]" />
-        <Verweis id="praxis-lokal" />
-        {t.projektLokal}
-      </p>
+      {projekt === 'api-projekt' ? (
+        <LocalGuide />
+      ) : (
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          <Icon name="laptop" className="mr-1.5 inline size-4 align-[-3px]" />
+          <Verweis id="praxis-lokal" />
+          {t.projektLokal}
+        </p>
+      )}
     </div>
   )
 }

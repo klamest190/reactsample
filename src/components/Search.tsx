@@ -4,7 +4,7 @@ import { useSprache, useTexte, type Sprache } from '../i18n/LanguageContext'
 import { Icon } from './Icon'
 import { Taste } from './Ui'
 import { glossar } from '../course/glossary'
-import { alleKapitel } from '../course/course'
+import { alleKapitel, isProjectPart, PROJECT_PARTS } from '../course/course'
 
 /**
  * Suche über alles: Kapitel (Titel, Kurztext, Lernziele, Stichworte), Glossar und Projektschritte.
@@ -44,7 +44,7 @@ function suchen(anfrage: string, sprache: Sprache, seiten: { ziel: string; titel
     const punkte = bewerten(k.titel[sprache], [k.kurz[sprache], ...k.lernziele[sprache], ...k.stichworte, k.titel[andere], k.nummer])
     if (punkte)
       treffer.push({
-        art: k.teil.id === 'projekt' ? 'projekt' : 'kapitel',
+        art: isProjectPart(k.teil.id) ? 'projekt' : 'kapitel',
         ziel: k.id,
         titel: `${k.nummer} ${k.titel[sprache]}`,
         unter: k.kurz[sprache],
@@ -93,7 +93,7 @@ function SuchDialog({ schliessen, navigieren }: { schliessen: () => void; navigi
   const seiten = [
     { ziel: '', titel: t.uebersicht },
     { ziel: 'glossar', titel: t.glossar },
-    { ziel: 'projekt', titel: t.projekt },
+    ...PROJECT_PARTS.map((id) => ({ ziel: id, titel: t.projekte[id].name })),
     { ziel: 'playground', titel: t.playground },
   ]
   const treffer = suchen(anfrage, sprache, seiten)

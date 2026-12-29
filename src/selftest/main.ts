@@ -3,6 +3,9 @@ import { files as businessDateien } from '../course/practice/BusinessApp.code'
 import { uebungDateien, uebungVarianten } from '../course/practice/Testen.code'
 import { schrittInhalte } from '../course/project/steps'
 import { projektSchritte } from '../course/project/meta'
+import { apiStepContents } from '../course/apiProject/steps'
+import { apiSteps } from '../course/apiProject/meta'
+import { checkProjectStep } from './projectSteps'
 import type { UebungsSammlung } from '../course/exercises/types'
 import { playgrounds } from '../course/playground'
 import { bausteinSchritte } from '../course/playground/locations'
@@ -72,10 +75,15 @@ function collectJobs(): Job[] {
     if (!s) continue
     const start = s.start ?? previous
     previous = s.solution
-    const example = { code: start, solution: s.solution, tests: s.mode === 'test' ? undefined : s.tests }
+    const example = { code: start, solution: s.solution, tests: 'tests' in s ? s.tests : undefined }
     const mode = { mode: s.mode, typed: s.mode === 'react' && Boolean(s.typed), preview: s.mode === 'js' && Boolean(s.preview) }
     const extra = s.mode === 'test' ? { files: s.files, variants: s.variants } : {}
     jobs.push({ id: meta.id, location: 'project/steps.ts', check: () => checkExample(example, mode, extra) })
+  }
+
+  // The API project checks itself without a browser (projectSteps.ts, also part of `npm test`).
+  for (const { id } of apiSteps) {
+    jobs.push({ id, location: 'apiProject/steps', check: async () => checkProjectStep(id, apiSteps, apiStepContents) })
   }
 
   // 4. Die Business-App der Werkstatt

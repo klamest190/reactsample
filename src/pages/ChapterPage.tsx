@@ -11,7 +11,7 @@ import { useFortschritt } from '../context/ProgressContext'
 import { useAktiverAbschnitt } from '../hooks/useActiveSection'
 import { KapitelIdProvider } from '../context/ChapterContext'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
-import { alleKapitel, aufbauendAuf, type KapitelMitTeil } from '../course/course'
+import { alleKapitel, aufbauendAuf, isProjectPart, type KapitelMitTeil } from '../course/course'
 import { ExercisesSection } from '../learning/Exercises'
 
 /**
@@ -61,8 +61,8 @@ export function KapitelSeite({
   const Inhalt = kapitel.Komponente[sprache]
   // Roter Faden rückwärts: wer baut auf diesem Kapitel auf? Projektschritte getrennt anzeigen.
   const nachfolger = aufbauendAuf(kapitel.id)
-  const imProjekt = nachfolger.filter((k) => k.teil.id === 'projekt')
-  const weiterfuehrend = nachfolger.filter((k) => k.teil.id !== 'projekt')
+  const imProjekt = nachfolger.filter((k) => isProjectPart(k.teil.id))
+  const weiterfuehrend = nachfolger.filter((k) => !isProjectPart(k.teil.id))
 
   // Erst ab drei Abschnitten lohnt ein Verzeichnis - darunter sieht man ohnehin alles.
   const mitGliederung = gliederung.length > 2

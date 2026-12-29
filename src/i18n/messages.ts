@@ -27,7 +27,7 @@ const de = {
   // --- Startseite ------------------------------------------------------------------
   heroTitel: 'Dein Weg von JavaScript bis Claude Code',
   heroText:
-    'Elf Kursteile auf drei Linien: Frontend im Browser, Backend auf dem Server und Claude Code als Werkzeug. In jedem Kapitel laufen Editoren, die deinen Code wirklich ausführen, dazu Übungen mit Tests und ein Quiz.',
+    'Zwölf Kursteile auf drei Linien: Frontend im Browser, Backend auf dem Server und Claude Code als Werkzeug. In jedem Kapitel laufen Editoren, die deinen Code wirklich ausführen, dazu Übungen mit Tests und ein Quiz.',
   alsNaechstes: 'Als Nächstes',
   jetztStarten: 'Jetzt starten',
   weiterLernen: 'Weiter lernen',
@@ -201,7 +201,7 @@ const de = {
   kapitelKlein: 'Kapitel',
   bautAuf: 'Baut auf:',
   roterFaden: 'Roter Faden',
-  imProjekt: 'Im ToDo-Projekt angewendet in',
+  imProjekt: 'Im Projekt angewendet in',
   daraufAufbauen: 'Darauf bauen auf',
   uebungenTitel: 'Übungen',
   uebungenText: 'Optional und in Stufen: erst vorhersagen, dann Fehler finden, ergänzen und frei schreiben. Tipps kommen nach und nach, die Lösung ist immer da.',
@@ -221,10 +221,21 @@ const de = {
   glossarText: 'Die wichtigsten Begriffe kurz erklärt - jeweils mit Link zum Kapitel, in dem sie ausführlich vorkommen.',
   glossarFilter: 'Begriff filtern …',
   glossarMehr: 'Ausführlich in',
-  projekt: 'ToDo-Projekt',
-  projektTitel: 'Projekt: Eine ToDo-App',
-  projektText:
-    'Der rote Faden durch alle Teile: Eine ToDo-App wächst Schritt für Schritt mit deinem Wissen - von reinen JavaScript-Funktionen bis zu Context und Daten laden. Jeder Schritt beginnt mit dem Ergebnis des vorherigen, du kannst also überall einsteigen.',
+  // The overview pages, by part id (PROJECT_PARTS in course/parts/types.ts).
+  projekte: {
+    projekt: {
+      name: 'ToDo-Projekt',
+      titel: 'Projekt: Eine ToDo-App',
+      karte: 'Eine ToDo-App in 15 Schritten - der rote Faden durch den Kurs.',
+      text: 'Der rote Faden durch die Frontend-Teile: Eine ToDo-App wächst Schritt für Schritt mit deinem Wissen - von reinen JavaScript-Funktionen bis zu Context und Daten laden. Jeder Schritt beginnt mit dem Ergebnis des vorherigen, du kannst also überall einsteigen.',
+    },
+    'api-projekt': {
+      name: 'API-Projekt',
+      titel: 'Projekt: Die ToDo-API',
+      karte: 'Das Backend dazu in 9 Schritten - mit Java, Spring Boot und Docker.',
+      text: 'Das Backend zur ToDo-App: Aus reinen Java-Klassen wird eine REST-API mit Datenbank, sauberen Fehlern und eigenen Tests - am Ende startet alles zusammen in Containern. Jeder Schritt beginnt mit dem Ergebnis des vorherigen oder einem Gerüst, du kannst also überall einsteigen.',
+    },
+  },
   projektStarten: 'Mit Schritt 1 beginnen',
   projektWeiter: (n: number) => `Weiter mit Schritt ${n}`,
   schrittNr: (n: number) => `Schritt ${n}`,
@@ -237,10 +248,11 @@ const de = {
   wissensdatenbank: 'Nachschlagen & Anwenden',
   kartenSuche: 'Alles durchsuchen: Kapitel, Begriffe, Projektschritte.',
   kartenGlossar: 'Rund 100 Begriffe kurz erklärt, mit Links zu den Kapiteln.',
-  kartenProjekt: 'Eine ToDo-App in 15 Schritten - der rote Faden durch den Kurs.',
   teilUmschalten: 'Teil ein- oder ausklappen',
   lokalCheckliste: 'Checkliste',
   projektLokal: ' zeigt, wie du die fertige App anschließend auf deinem eigenen Rechner nachbaust.',
+  lokalTitel: 'Und jetzt auf deinem Rechner',
+  lokalText: 'Im Kurs laufen Spring und Docker nachgebaut im Browser. Der Code ist derselbe wie im echten Projekt - so wird daraus eine Anwendung, die wirklich auf deinem Rechner läuft.',
 }
 
 export type Texte = typeof de
@@ -262,7 +274,7 @@ const en: Texte = {
 
   heroTitel: 'Your route from JavaScript to Claude Code',
   heroText:
-    'Eleven parts on three lines: frontend in the browser, backend on the server and Claude Code as a tool. Every chapter has editors that really run your code, plus exercises with tests and a quiz.',
+    'Twelve parts on three lines: frontend in the browser, backend on the server and Claude Code as a tool. Every chapter has editors that really run your code, plus exercises with tests and a quiz.',
   alsNaechstes: 'Up next',
   jetztStarten: 'Start now',
   weiterLernen: 'Continue',
@@ -429,7 +441,7 @@ const en: Texte = {
   kapitelKlein: 'chapter',
   bautAuf: 'Builds on:',
   roterFaden: 'Common thread',
-  imProjekt: 'Applied in the todo project in',
+  imProjekt: 'Applied in the project in',
   daraufAufbauen: 'Builds the base for',
   uebungenTitel: 'Exercises',
   uebungenText: 'Optional and in stages: first predict, then find the bug, complete and write it yourself. Hints come one by one, the solution is always there.',
@@ -449,10 +461,20 @@ const en: Texte = {
   glossarText: 'The most important terms explained briefly - each with a link to the chapter that covers it in depth.',
   glossarFilter: 'Filter terms …',
   glossarMehr: 'In depth in',
-  projekt: 'Todo project',
-  projektTitel: 'Project: A todo app',
-  projektText:
-    'The common thread through all parts: a todo app grows step by step with your knowledge - from plain JavaScript functions to context and data fetching. Every step starts with the result of the previous one, so you can jump in anywhere.',
+  projekte: {
+    projekt: {
+      name: 'Todo project',
+      titel: 'Project: A todo app',
+      karte: 'A todo app in 15 steps - the common thread through the course.',
+      text: 'The common thread through the frontend parts: a todo app grows step by step with your knowledge - from plain JavaScript functions to context and data fetching. Every step starts with the result of the previous one, so you can jump in anywhere.',
+    },
+    'api-projekt': {
+      name: 'API project',
+      titel: 'Project: The todo API',
+      karte: 'The backend for it in 9 steps - with Java, Spring Boot and Docker.',
+      text: 'The backend of the todo app: plain Java classes become a REST API with a database, clean errors and your own tests - in the end everything starts together in containers. Every step starts with the result of the previous one or a skeleton, so you can jump in anywhere.',
+    },
+  },
   projektStarten: 'Start with step 1',
   projektWeiter: (n) => `Continue with step ${n}`,
   schrittNr: (n) => `Step ${n}`,
@@ -465,10 +487,11 @@ const en: Texte = {
   wissensdatenbank: 'Look up & apply',
   kartenSuche: 'Search everything: chapters, terms, project steps.',
   kartenGlossar: 'About 100 terms explained briefly, with links to the chapters.',
-  kartenProjekt: 'A todo app in 15 steps - the common thread through the course.',
   teilUmschalten: 'Expand or collapse part',
   lokalCheckliste: 'Checklist',
   projektLokal: ' shows how to rebuild the finished app on your own computer afterwards.',
+  lokalTitel: 'And now on your own computer',
+  lokalText: 'In the course, Spring and Docker are recreated in the browser. The code is the same as in a real project - this is how it becomes an application that really runs on your computer.',
 }
 
 export const texte = { de, en }

@@ -33,6 +33,10 @@ export type Kapitel = {
 
 export type Bereich = 'frontend' | 'backend' | 'tools'
 
+/** Parts that are a project: they have an overview page, and its route is the id of the part. */
+export const PROJECT_PARTS = ['projekt', 'api-projekt'] as const
+export type ProjectPartId = (typeof PROJECT_PARTS)[number]
+export const isProjectPart = (id: string): id is ProjectPartId => (PROJECT_PARTS as readonly string[]).includes(id)
 
 export type Teil = {
   id: string

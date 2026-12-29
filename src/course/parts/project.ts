@@ -15,8 +15,8 @@ export const projektTeil: Teil = {
   // Alle Schritte teilen sich eine Seite, die ihre Daten per id nachlädt.
   kapitel: projektSchritte.map((schritt) => {
     const Seite = lazy(() =>
-      import('../project/ProjectStep').then((modul) => ({
-        default: () => createElement(modul.ProjektSchritt, { id: schritt.id }),
+      Promise.all([import('../project/ProjectStep'), import('../project/steps')]).then(([modul, { schrittInhalte }]) => ({
+        default: () => createElement(modul.ProjektSchritt, { id: schritt.id, steps: projektSchritte, contents: schrittInhalte }),
       })),
     )
     return { ...schritt, Komponente: { de: Seite, en: Seite } }

@@ -1,15 +1,16 @@
 import type { Zweisprachig } from '../../../i18n/LanguageContext'
-import type { ReactTest, Test } from '../../../learning/jsSandbox'
+import type { DockerTest, ReactTest, SpringTestSpec, Test } from '../../../learning/jsSandbox'
 import type { ProjectFile } from '../../../learning/reactCompile'
 
 /**
- * Inhalte der Projektschritte (Metadaten siehe meta.ts).
+ * Inhalte der Projektschritte (Metadaten siehe meta.ts) - shared by both projects: the todo app
+ * (project/) and its backend (apiProject/).
  *
  * Jeder Schritt startet mit der Lösung des vorherigen - deshalb stehen die Lösungen
  * als Konstanten oben und werden als `start` weiterverwendet. So kann man bei jedem
  * Schritt einsteigen, ohne die vorherigen gemacht zu haben.
  *
- * Konventionen der App (von den Tests geprüft, deshalb überall gleich):
+ * Konventionen der ToDo-App (von den Tests geprüft, deshalb überall gleich):
  *   Eingabefeld mit placeholder "What needs to be done?", Knopf "Add",
  *   <li> pro Todo mit Checkbox, Klasse "done" und Löschknopf "✕",
  *   Filterknöpfe All / Open / Done mit aria-pressed, Text "n open", Knopf "Clear done",
@@ -35,6 +36,12 @@ export type SchrittInhalt =
       files: ProjectFile[]
       variants: { name: Zweisprachig; files: ProjectFile[] }[]
     })
+  // The API project (part 12)
+  | (Basis & { mode: 'java'; setup?: string; tests: Test[] })
+  | (Basis & { mode: 'spring'; properties?: string; requests?: string; tests: SpringTestSpec[] })
+  | (Basis & { mode: 'compose'; tests: DockerTest[] })
+  /** The learners test a finished API: `api` is the correct version, every variant has one bug. */
+  | (Basis & { mode: 'http'; api: string; properties?: string; variants: { name: Zweisprachig; code: string }[] })
 
 
 /** A text in both languages - short to write in the step data. */

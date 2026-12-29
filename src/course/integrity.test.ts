@@ -9,7 +9,7 @@ import { glossar } from './glossary'
 import type { UebungsSammlung } from './exercises/types'
 
 // claude/: the lessons of part 10 are data with both languages in one file (curriculum.test.ts checks them).
-const chapterSourcesDe = import.meta.glob<string>(['./**/*.tsx', '!./**/*.en.tsx', '!./demos/**', '!./practice/businessApp/**', '!./project/**', '!./claude/**'], {
+const chapterSourcesDe = import.meta.glob<string>(['./**/*.tsx', '!./**/*.en.tsx', '!./demos/**', '!./practice/businessApp/**', '!./project/**', '!./apiProject/**', '!./claude/**'], {
   query: '?raw',
   import: 'default',
   eager: true,

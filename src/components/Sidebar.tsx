@@ -1,6 +1,6 @@
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
-import { BEREICHE, kurs, type Bereich } from '../course/course'
+import { BEREICHE, isProjectPart, kurs, type Bereich } from '../course/course'
 import { Icon, TeilSymbol, type IconName } from './Icon'
 import { BEREICH_STIL } from './partStyle'
 import { StationDot } from './StationDot'
@@ -15,8 +15,8 @@ import { Aufklapppfeil, KLEBT_MD, Taste } from './Ui'
  * zuklappt, überschreibt das - gespeichert wird nur die Abweichung vom Standard.
  * Beim Wechsel in einen anderen Teil geht dieser wieder auf, auch wenn man ihn vorher zugeklappt hatte.
  *
- * Die Übersichtsseite des ToDo-Projekts steht nicht separat oben, sondern als
- * erster Eintrag im Teil „ToDo-Projekt“ - so gibt es jeden Eintrag nur einmal.
+ * Die Übersichtsseite eines Projekts steht nicht separat oben, sondern als
+ * erster Eintrag im Teil des Projekts - so gibt es jeden Eintrag nur einmal.
  *
  * Die Teile sind in zwei Bereiche gegliedert (Teil.bereich in kurs.ts): Frontend und Backend.
  */
@@ -211,8 +211,8 @@ export function Seitenleiste({
           </h2>
           {kurs.filter((teil) => teil.bereich === bereich).map((teil) => {
             const fertig = teil.kapitel.filter((k) => erledigt.includes(k.id)).length
-            const istProjekt = teil.id === 'projekt'
-            const enthaeltAktives = teil.kapitel.some((k) => k.id === page) || (istProjekt && page === 'projekt')
+            const istProjekt = isProjectPart(teil.id)
+            const enthaeltAktives = teil.kapitel.some((k) => k.id === page) || (istProjekt && page === teil.id)
             const manuell = umgeschaltet[teil.id]
             const istOffen = manuell && (!enthaeltAktives || manuell.route === page) ? manuell.offen : enthaeltAktives
             const listenId = 'teil-' + teil.id
@@ -244,9 +244,9 @@ export function Seitenleiste({
                     {istProjekt && (
                       <li>
                         <a
-                          href="#/projekt"
-                          aria-current={page === 'projekt' ? 'page' : undefined}
-                          className={eintragStil(page === 'projekt', bereich)}
+                          href={'#/' + teil.id}
+                          aria-current={page === teil.id ? 'page' : undefined}
+                          className={eintragStil(page === teil.id, bereich)}
                         >
                           <Icon name="raster" className="size-3.5 self-center opacity-60" />
                           <span className="flex-1">{t.uebersicht}</span>

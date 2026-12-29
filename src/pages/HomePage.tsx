@@ -5,7 +5,7 @@ import { StationDot, type StationState } from '../components/StationDot'
 import { Button, Taste, TOUCH_TARGET } from '../components/Ui'
 import { useFortschritt } from '../context/ProgressContext'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
-import { alleKapitel, BEREICHE, kurs, type KapitelMitTeil } from '../course/course'
+import { alleKapitel, BEREICHE, isProjectPart, kurs, PROJECT_PARTS, type KapitelMitTeil } from '../course/course'
 import { buildRouteMap, type RouteMap, type Station } from '../course/routeMap'
 
 /**
@@ -37,7 +37,7 @@ export function Startseite({
 
   const nachschlagen: { href: string; icon: IconName; titel: string; text: string }[] = [
     { href: '#/glossar', icon: 'buch', titel: t.glossar, text: t.kartenGlossar },
-    { href: '#/projekt', icon: 'checkliste', titel: t.projekt, text: t.kartenProjekt },
+    ...PROJECT_PARTS.map((id) => ({ href: '#/' + id, icon: 'checkliste' as const, titel: t.projekte[id].name, text: t.projekte[id].karte })),
     { href: '#/playground', icon: 'spielwiese', titel: t.playground, text: t.kartenPlayground },
   ]
   const react = kurs.find((teil) => teil.id === 'react')!
@@ -475,9 +475,9 @@ function TeilDetail({
           </li>
         ))}
       </ol>
-      {teil.id === 'projekt' && (
+      {isProjectPart(teil.id) && (
         <a
-          href="#/projekt"
+          href={'#/' + teil.id}
           className="mt-3 inline-block px-2 text-sm font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 dark:text-brand-300"
         >
           {t.uebersicht}
