@@ -38,7 +38,12 @@ export type JavaObject = { kind: 'object'; classInfo: ClassInfo; fields: Map<str
 /** Alles aus der Standardbibliothek: ArrayList, HashMap, StringBuilder, … */
 export type NativeValue = { kind: 'native'; type: string; data: NativeData }
 /** Ein Lambda bzw. eine Methodenreferenz. */
-export type JavaFunction = { kind: 'function'; call: (args: Value[]) => Value }
+export type JavaFunction = {
+  kind: 'function'
+  call: (args: Value[]) => Value
+  /** Number of parameters, if known: tells a comparator `(a, b) -> …` from a sort key `x -> …`. */
+  arity?: number
+}
 
 export type NativeData = {
   list?: Value[]
@@ -196,8 +201,12 @@ const shortName = (type: string) => SHORT_NAMES[type] ?? 'L' + type + ';'
 // Vergleichen
 // ---------------------------------------------------------------------------
 
+/** Decides whether two objects of the learner's classes are equal - the interpreter asks their `equals`. */
+export type ObjectEquals = (a: JavaObject, b: Value) => boolean
+const sameObject: ObjectEquals = (a, b) => a === b
+
 /** `equals`: Inhalt statt Identität. Für Listen und Maps rekursiv. */
-export function contentEquals(a: Value, b: Value): boolean {
+export function contentEquals(a: Value, b: Value, objectEquals: ObjectEquals = sameObject): boolean {
   if (a.kind === 'null' || b.kind === 'null') return a.kind === b.kind
   if (isNumber(a) && isNumber(b)) {
     // Achtung: In echtem Java ist Integer.equals(Long) false - das ist hier bewusst
@@ -206,17 +215,18 @@ export function contentEquals(a: Value, b: Value): boolean {
   }
   if (a.kind === 'boolean' && b.kind === 'boolean') return a.value === b.value
   if (a.kind === 'string' && b.kind === 'string') return a.value === b.value
+  if (a.kind === 'object') return objectEquals(a, b)
   if (a.kind === 'array' && b.kind === 'array') return a === b
   if (a.kind === 'native' && b.kind === 'native') {
     if (a.type !== b.type) return false
     if (a.data.list && b.data.list) {
-      return a.data.list.length === b.data.list.length && a.data.list.every((x, i) => contentEquals(x, b.data.list![i]))
+      return a.data.list.length === b.data.list.length && a.data.list.every((x, i) => contentEquals(x, b.data.list![i], objectEquals))
     }
     if (a.data.map && b.data.map) {
       if (a.data.map.size !== b.data.map.size) return false
       for (const [k, entry] of a.data.map) {
         const other = b.data.map.get(k)
-        if (!other || !contentEquals(entry.value, other.value)) return false
+        if (!other || !contentEquals(entry.value, other.value, objectEquals)) return false
       }
       return true
     }

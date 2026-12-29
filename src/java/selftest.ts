@@ -340,6 +340,91 @@ class Auto implements Fahrzeug {
     expected: ['Punkt[x=1, y=2]', '3', 'true'],
   },
 
+  // --- equals, hashCode and comparators ------------------------------------
+  {
+    name: 'static method of an own class or record as a method reference',
+    code: `import java.util.*;
+public class Main {
+  record Label(String text) { static Label from(Todo t) { return new Label(t.title + "!"); } }
+  static class Todo {
+    String title;
+    Todo(String title) { this.title = title; }
+    String getTitle() { return title; }
+    static String shout(Todo t) { return t.title.toUpperCase(); }
+  }
+  enum Color { RED, BLUE }
+  public static void main(String[] args) {
+    List<Todo> todos = List.of(new Todo("milk"), new Todo("tea"));
+    System.out.println(todos.stream().map(Label::from).toList());
+    System.out.println(todos.stream().map(Todo::shout).toList());
+    System.out.println(todos.stream().map(Todo::getTitle).toList());
+    System.out.println(List.of("RED", "BLUE").stream().map(Color::valueOf).toList());
+    try {
+      List.of("x").stream().map(Integer::parseInt).toList();
+    } catch (NumberFormatException e) {
+      System.out.println("no number");
+    }
+  }
+}`,
+    expected: ['[Label[text=milk!], Label[text=tea!]]', '[MILK, TEA]', '[milk, tea]', '[RED, BLUE]', 'no number'],
+  },
+  {
+    name: 'Comparator: reversed and thenComparing',
+    code: `import java.util.*;
+public class Main {
+  record P(String name, int age) {}
+  public static void main(String[] args) {
+    List<P> people = List.of(new P("Bo", 30), new P("Al", 30), new P("Cy", 40));
+    System.out.println(names(people, Comparator.comparing(P::age).reversed()));
+    System.out.println(names(people, Comparator.comparing(P::age).thenComparing(P::name)));
+    System.out.println(names(people, Comparator.comparing(P::age).reversed().thenComparing((a, b) -> a.name().compareTo(b.name()))));
+    System.out.println(names(people, Comparator.comparing(P::name, Comparator.reverseOrder())));
+  }
+  static List<String> names(List<P> people, Comparator<P> order) {
+    return people.stream().sorted(order).map(P::name).toList();
+  }
+}`,
+    expected: ['[Cy, Bo, Al]', '[Al, Bo, Cy]', '[Cy, Al, Bo]', '[Cy, Bo, Al]'],
+  },
+  {
+    name: 'HashSet and HashMap use equals and hashCode of own classes',
+    code: `import java.util.*;
+public class Main {
+  static class Both {
+    int id;
+    Both(int id) { this.id = id; }
+    @Override public boolean equals(Object o) {
+      if (this == o) return true;
+      if (o == null || getClass() != o.getClass()) return false;
+      Both other = (Both) o;
+      return id == other.id;
+    }
+    @Override public int hashCode() { return Objects.hash(id); }
+  }
+  static class OnlyEquals {
+    int id;
+    OnlyEquals(int id) { this.id = id; }
+    @Override public boolean equals(Object o) { return o instanceof OnlyEquals other && other.id == id; }
+  }
+  static class Nothing {}
+  record Point(int x, int y) {}
+  public static void main(String[] args) {
+    System.out.println(new HashSet<>(List.of(new Both(1), new Both(1), new Both(2))).size());
+    System.out.println(new HashSet<>(List.of(new OnlyEquals(1), new OnlyEquals(1))).size());
+    System.out.println(new HashSet<>(List.of(new Nothing(), new Nothing())).size());
+    System.out.println(List.of(new OnlyEquals(1)).contains(new OnlyEquals(1)));
+    Set<Point> points = new HashSet<>();
+    System.out.println(points.add(new Point(1, 2)) + " " + points.add(new Point(1, 2)));
+    Map<Point, String> names = new HashMap<>();
+    names.put(new Point(1, 2), "a");
+    names.put(new Point(1, 2), "b");
+    System.out.println(names.get(new Point(1, 2)) + " " + names.size() + " " + names.containsKey(new Point(2, 1)));
+    System.out.println(new Point(1, 2).hashCode() == new Point(1, 2).hashCode());
+  }
+}`,
+    expected: ['2', '2', '2', 'true', 'true false', 'b 1 false', 'true'],
+  },
+
   // --- Collections ---------------------------------------------------------
   {
     name: 'ArrayList',

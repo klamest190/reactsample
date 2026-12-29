@@ -25,6 +25,7 @@ import {
   bool,
   number,
   chars,
+  type JavaFunction,
   type JavaString,
   type NativeValue,
   type Value,
@@ -122,6 +123,41 @@ function callFunction(fn: Value, args: Value[], i: Interpreter, line: number, me
 
 const comparator = (fn: Value, i: Interpreter, line: number) => (a: Value, b: Value) =>
   toNumber(callFunction(fn, [a, b], i, line, 'compare'))
+
+/** `Comparator.comparing(key)` and `comparing(key, order)`: compares what `key` takes out of the two values. */
+function byKey([key, order]: Value[], i: Interpreter, line: number): JavaFunction {
+  const inOrder = order ? comparator(order, i, line) : (x: Value, y: Value) => compare(x, y, i)
+  return {
+    kind: 'function',
+    arity: 2,
+    call: ([x, y]) => number(Math.sign(inOrder(callFunction(key, [x], i, line), callFunction(key, [y], i, line)))),
+  }
+}
+
+/** The default methods of Comparator - `reversed()` and `thenComparing(…)`; undefined for every other call. */
+export function comparatorMethod(target: JavaFunction, name: string, a: Value[], i: Interpreter, line: number): JavaFunction | undefined {
+  if (name === 'reversed' && !a.length) return { kind: 'function', arity: 2, call: ([x, y]) => target.call([y, x]) }
+  if (!name.startsWith('thenComparing') || !a.length) return undefined
+  // thenComparing takes a second comparator or, like comparing, a sort key.
+  const isComparator = a.length === 1 && (a[0].kind === 'object' || (a[0].kind === 'function' && a[0].arity === 2))
+  const next = comparator(isComparator ? a[0] : byKey(a, i, line), i, line)
+  return { kind: 'function', arity: 2, call: ([x, y]) => number(toNumber(target.call([x, y])) || next(x, y)) }
+}
+
+/** Whether a set takes two values for the same: a TreeSet asks compareTo, the others hashCode and equals. */
+const sameInSet = (type: string, i: Interpreter) => (x: Value, y: Value) =>
+  type === 'TreeSet' && x.kind === 'object' && y.kind === 'object' ? compare(x, y, i) === 0 : i.sameHashKey(x, y)
+
+/**
+ * The key a value has in a map. Objects of the learner's classes (and lists) are looked up by content -
+ * hashCode and equals - so a new, equal object finds the existing entry.
+ */
+function mapKey(m: NonNullable<NativeValue['data']['map']>, w: Value, i: Interpreter): string {
+  if (w.kind === 'object' || (w.kind === 'native' && w.data.list)) {
+    for (const [key, entry] of m) if (entry.key.kind === w.kind && i.sameHashKey(w, entry.key)) return key
+  }
+  return keyOf(w)
+}
 
 /**
  * `String.format` und `printf`: %d %s %f %b %c %n, mit Breite und Genauigkeit.
@@ -350,7 +386,7 @@ export function staticCall(classInfo: string, name: string, a: Value[], i: Inter
       if (name === 'equals') {
         const b = a[1]
         if (array.kind !== 'array' || b.kind !== 'array') return bool(false)
-        return bool(array.values.length === b.values.length && array.values.every((w, k) => contentEquals(w, b.values[k])))
+        return bool(array.values.length === b.values.length && array.values.every((w, k) => i.valuesEqual(w, b.values[k])))
       }
       if (name === 'asList') return list(array.kind === 'array' && a.length === 1 ? [...array.values] : [...a])
       if (name === 'stream') return list(array.kind === 'array' ? [...array.values] : [], 'Stream')
@@ -369,7 +405,7 @@ export function staticCall(classInfo: string, name: string, a: Value[], i: Inter
     case 'Map':
       if (name === 'of') {
         const m = map('LinkedHashMap')
-        for (let k = 0; k + 1 < a.length; k += 2) m.data.map!.set(keyOf(a[k]), { key: a[k], value: a[k + 1] })
+        for (let k = 0; k + 1 < a.length; k += 2) m.data.map!.set(mapKey(m.data.map!, a[k], i), { key: a[k], value: a[k + 1] })
         return m
       }
       if (name === 'entry') return { kind: 'native', type: 'Entry', data: { list: [a[0], a[1]] } }
@@ -403,7 +439,9 @@ export function staticCall(classInfo: string, name: string, a: Value[], i: Inter
       break
 
     case 'Objects':
-      if (name === 'equals') return bool(contentEquals(a[0], a[1]))
+      if (name === 'equals') return bool(i.valuesEqual(a[0], a[1]))
+      if (name === 'hash') return number(i.hashOf(list([...a])))
+      if (name === 'hashCode') return number(i.hashOf(a[0]))
       if (name === 'isNull') return bool(a[0].kind === 'null')
       if (name === 'nonNull') return bool(a[0].kind !== 'null')
       if (name === 'toString') return newString(text(0))
@@ -420,24 +458,9 @@ export function staticCall(classInfo: string, name: string, a: Value[], i: Inter
       break
 
     case 'Comparator':
-      if (name === 'naturalOrder') return { kind: 'function', call: (args) => number(Math.sign(compare(args[0], args[1], i))) }
-      if (name === 'reverseOrder') return { kind: 'function', call: (args) => number(-Math.sign(compare(args[0], args[1], i))) }
-      if (name === 'comparing' || name === 'comparingInt' || name === 'comparingDouble') {
-        const key = a[0]
-        return {
-          kind: 'function',
-          call: (args) =>
-            number(
-              Math.sign(
-                compare(
-                  callFunction(key, [args[0]], i, line),
-                  callFunction(key, [args[1]], i, line),
-                  i,
-                ),
-              ),
-            ),
-        }
-      }
+      if (name === 'naturalOrder') return { kind: 'function', arity: 2, call: (args) => number(Math.sign(compare(args[0], args[1], i))) }
+      if (name === 'reverseOrder') return { kind: 'function', arity: 2, call: (args) => number(-Math.sign(compare(args[0], args[1], i))) }
+      if (name === 'comparing' || name === 'comparingInt' || name === 'comparingLong' || name === 'comparingDouble') return byKey(a, i, line)
       break
 
     case 'Collectors':
@@ -487,7 +510,8 @@ export function createNative(classInfo: string, a: Value[], i: Interpreter, line
     case 'TreeSet': {
       const input = a[0] && a[0].kind === 'native' ? (a[0].data.list ?? []) : []
       const set = list([], classInfo === 'TreeSet' ? 'TreeSet' : 'LinkedHashSet')
-      for (const w of input) if (!set.data.list!.some((v) => contentEquals(v, w))) set.data.list!.push(w)
+      const same = sameInSet(set.type, i)
+      for (const w of input) if (!set.data.list!.some((v) => same(w, v))) set.data.list!.push(w)
       if (classInfo === 'TreeSet') set.data.list!.sort((x, y) => compare(x, y, i))
       return set
     }
@@ -581,6 +605,7 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
     const isSet = target.type.includes('Set')
     const isStream = target.type === 'Stream'
     const newList = (values: Value[]) => list(values, isStream ? 'Stream' : target.type)
+    const same = isSet ? sameInSet(target.type, i) : (x: Value, y: Value) => i.valuesEqual(x, y)
 
     switch (name) {
       case 'add':
@@ -589,13 +614,13 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
           l.splice(toNumber(a[0]), 0, a[1])
           return NULL
         }
-        if (isSet && l.some((w) => contentEquals(w, a[0]))) return bool(false)
+        if (isSet && l.some((w) => same(a[0], w))) return bool(false)
         l.push(a[0])
         if (target.type === 'TreeSet') l.sort((x, y) => compare(x, y, i))
         return bool(true)
       case 'addAll':
         for (const w of listOf(a[a.length - 1], i, line)) {
-          if (isSet && l.some((v) => contentEquals(v, w))) continue
+          if (isSet && l.some((v) => same(w, v))) continue
           l.push(w)
         }
         return bool(true)
@@ -622,7 +647,7 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
           if (index < 0 || index >= l.length) i.raise('IndexOutOfBoundsException', `Index ${index} out of bounds for length ${l.length}`, line)
           return l.splice(index, 1)[0]
         }
-        const position = l.findIndex((w) => contentEquals(w, a[0]))
+        const position = l.findIndex((w) => same(a[0], w))
         if (position < 0) return bool(false)
         l.splice(position, 1)
         return bool(true)
@@ -639,11 +664,11 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
       case 'isEmpty':
         return bool(l.length === 0)
       case 'contains':
-        return bool(l.some((w) => contentEquals(w, a[0])))
+        return bool(l.some((w) => same(a[0], w)))
       case 'indexOf':
-        return number(l.findIndex((w) => contentEquals(w, a[0])))
+        return number(l.findIndex((w) => same(a[0], w)))
       case 'lastIndexOf':
-        return number(l.map((w) => contentEquals(w, a[0])).lastIndexOf(true))
+        return number(l.map((w) => same(a[0], w)).lastIndexOf(true))
       case 'clear':
         l.length = 0
         return NULL
@@ -662,7 +687,10 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
           return newString(l.map((w) => i.toText(w)).join(separator ? i.toText(separator) : ''))
         }
         const asSet = name === 'collect' && a[0]?.kind === 'native' && a[0].data.text === 'toSet'
-        return list([...l], asSet ? 'LinkedHashSet' : 'ArrayList')
+        if (!asSet) return list([...l])
+        const unique: Value[] = []
+        for (const w of l) if (!unique.some((v) => i.sameHashKey(w, v))) unique.push(w)
+        return list(unique, 'LinkedHashSet')
       }
       case 'filter':
         return newList(l.filter((w) => isTrue(callFunction(a[0], [w], i, line, 'test'))))
@@ -675,7 +703,7 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
         return newList([...l].sort(a[0] ? comparator(a[0], i, line) : (x, y) => compare(x, y, i)))
       case 'distinct': {
         const seen: Value[] = []
-        for (const w of l) if (!seen.some((v) => contentEquals(v, w))) seen.push(w)
+        for (const w of l) if (!seen.some((v) => i.sameHashKey(w, v))) seen.push(w)
         return newList(seen)
       }
       case 'limit':
@@ -728,7 +756,7 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
       case 'getValue':
         return l[1]
       case 'equals':
-        return bool(contentEquals(target, a[0]))
+        return bool(i.valuesEqual(target, a[0]))
       case 'toString':
         return newString(i.toText(target))
     }
@@ -749,29 +777,29 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
     }
     switch (name) {
       case 'put': {
-        const key = keyOf(a[0])
+        const key = mapKey(m, a[0], i)
         const previous = m.get(key)?.value ?? NULL
-        m.set(key, { key: a[0], value: a[1] })
+        m.set(key, { key: m.get(key)?.key ?? a[0], value: a[1] })
         sort()
         return previous
       }
       case 'putIfAbsent': {
-        const key = keyOf(a[0])
+        const key = mapKey(m, a[0], i)
         if (m.has(key)) return m.get(key)!.value
         m.set(key, { key: a[0], value: a[1] })
         sort()
         return NULL
       }
       case 'get':
-        return m.get(keyOf(a[0]))?.value ?? NULL
+        return m.get(mapKey(m, a[0], i))?.value ?? NULL
       case 'getOrDefault':
-        return m.get(keyOf(a[0]))?.value ?? a[1]
+        return m.get(mapKey(m, a[0], i))?.value ?? a[1]
       case 'containsKey':
-        return bool(m.has(keyOf(a[0])))
+        return bool(m.has(mapKey(m, a[0], i)))
       case 'containsValue':
-        return bool([...m.values()].some((e) => contentEquals(e.value, a[0])))
+        return bool([...m.values()].some((e) => i.valuesEqual(a[0], e.value)))
       case 'remove': {
-        const key = keyOf(a[0])
+        const key = mapKey(m, a[0], i)
         const previous = m.get(key)?.value ?? NULL
         m.delete(key)
         return previous
@@ -793,7 +821,7 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
         for (const e of [...m.values()]) callFunction(a[0], [e.key, e.value], i, line, 'accept')
         return NULL
       case 'merge': {
-        const key = keyOf(a[0])
+        const key = mapKey(m, a[0], i)
         const previous = m.get(key)
         const fresh = previous ? callFunction(a[2], [previous.value, a[1]], i, line) : a[1]
         m.set(key, { key: a[0], value: fresh })
@@ -801,13 +829,13 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
         return fresh
       }
       case 'computeIfAbsent': {
-        const key = keyOf(a[0])
+        const key = mapKey(m, a[0], i)
         if (!m.has(key)) m.set(key, { key: a[0], value: callFunction(a[1], [a[0]], i, line) })
         sort()
         return m.get(key)!.value
       }
       case 'equals':
-        return bool(contentEquals(target, a[0]))
+        return bool(i.valuesEqual(target, a[0]))
       case 'toString':
         return newString(i.toText(target))
     }
@@ -871,10 +899,10 @@ export function nativeMethod(target: NativeValue, name: string, a: Value[], i: I
   }
 
   // --- Für alle -------------------------------------------------------------
-  if (name === 'equals') return bool(contentEquals(target, a[0]))
+  if (name === 'equals') return bool(i.valuesEqual(target, a[0]))
   if (name === 'toString') return newString(i.toText(target))
   if (name === 'getClass') return { kind: 'native', type: 'Class', data: { text: target.type } }
-  if (name === 'hashCode') return number(0)
+  if (name === 'hashCode') return number(i.hashOf(target))
 
   i.abort(`${target.type} hat keine Methode \`${name}\`.`, `cannot find symbol: method ${name} in ${target.type}`, line)
 }
@@ -986,7 +1014,7 @@ export function stringMethod(target: JavaString, name: string, a: Value[], i: In
 export function primitiveMethod(target: Value, name: string, a: Value[], i: Interpreter, line: number): Value {
   switch (name) {
     case 'equals':
-      return bool(contentEquals(target, a[0]))
+      return bool(i.valuesEqual(target, a[0]))
     case 'toString':
       return newString(i.toText(target))
     case 'compareTo':

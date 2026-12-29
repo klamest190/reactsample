@@ -39,6 +39,7 @@ import {
 } from './values'
 import {
   BUILTIN_CLASSES,
+  comparatorMethod,
   isExceptionClass,
   createNative,
   nativeMethod,
@@ -597,6 +598,7 @@ export class Interpreter {
         const caught = kontext
         return {
           kind: 'function',
+          arity: expression.params.length,
           call: (args) => {
             const inner: Context = { ...caught, scope: new Scope(caught.scope) }
             expression.params.forEach((p, i) => {
@@ -619,11 +621,20 @@ export class Interpreter {
           call: (args) => {
             if (name === '<init>') return this.instantiate(target, args, expression.line)
             const classInfo = this.classes.get(target)
-            if (classInfo || this.isBuiltIn(target)) {
+            if (classInfo) {
+              // The learner's own class: a static method (TodoResponse::from) or one of the first argument (Todo::getTitle).
+              if (classInfo.isEnum && name === 'valueOf') return this.enumStatic(classInfo, name, args, expression.line)
+              const found = this.findMethod(classInfo, name, args)
+              if (found?.method.isStatic) return this.runMethod(found.classInfo, found.method, null, args, expression.line)
+              return this.callMethod(args[0], name, args.slice(1), expression.line)
+            }
+            if (this.isBuiltIn(target)) {
               // Statisch (Integer::parseInt) oder auf dem ersten Argument (String::toUpperCase).
               try {
                 return this.callStatic(target, name, args, expression.line)
-              } catch {
+              } catch (error) {
+                // Only "no such static method" leads to the second reading - a NumberFormatException is a real result.
+                if (!(error instanceof JavaAbort)) throw error
                 return this.callMethod(args[0], name, args.slice(1), expression.line)
               }
             }
@@ -735,6 +746,8 @@ export class Interpreter {
     if (a.kind === 'null' || b.kind === 'null') return a.kind === b.kind
     if (isNumber(a) && isNumber(b)) return toNumber(a) === toNumber(b)
     if (a.kind === 'boolean' && b.kind === 'boolean') return a.value === b.value
+    // There is one Class object per class: `getClass() != other.getClass()` in equals relies on it.
+    if (a.kind === 'native' && b.kind === 'native' && a.type === 'Class' && b.type === 'Class') return a.data.text === b.data.text
     return a === b
   }
 
@@ -1002,8 +1015,9 @@ export class Interpreter {
     if (target.kind === 'string') return stringMethod(target, name, args, this, line)
     if (target.kind === 'native') return this.extension?.method?.(target, name, args, this, line) ?? nativeMethod(target, name, args, this, line)
     if (target.kind === 'function') {
-      // Funktionale Interfaces: egal ob apply, accept, test, get, run oder compare.
-      return target.call(args)
+      // The default methods of Comparator, then the functional interfaces:
+      // egal ob apply, accept, test, get, run oder compare.
+      return comparatorMethod(target, name, args, this, line) ?? target.call(args)
     }
     if (target.kind === 'array') {
       if (name === 'clone') return { kind: 'array', type: target.type, values: [...target.values] }
@@ -1022,13 +1036,15 @@ export class Interpreter {
 
   /** toString/equals/hashCode/getClass und die enum-Methoden gibt es immer. */
   private objectDefaultMethod(object: JavaObject, name: string, args: Value[]): Value | null {
+    // record: die Komponenten sind gleichzeitig Getter - first, so a component may be called `name` like the enum method.
+    if (!args.length && object.classInfo.decl.components?.some((k) => k.name === name)) return object.fields.get(name) ?? NULL
     switch (name) {
       case 'toString':
         return newString(this.toText(object))
       case 'equals':
         return bool(this.recordEquals(object, args[0]))
       case 'hashCode':
-        return number(parseInt(identity(object), 16) | 0)
+        return number(this.hashOf(object))
       case 'getClass':
         return { kind: 'native', type: 'Class', data: { text: object.classInfo.name } }
       // Eigene Exceptions erben getMessage() von Throwable.
@@ -1051,10 +1067,6 @@ export class Interpreter {
         }
         return null
       default:
-        // record: die Komponenten sind gleichzeitig Getter.
-        if (object.classInfo.decl.components?.some((k) => k.name === name) && !args.length) {
-          return object.fields.get(name) ?? NULL
-        }
         return null
     }
   }
@@ -1063,7 +1075,40 @@ export class Interpreter {
     if (other?.kind !== 'object' || other.classInfo !== object.classInfo) return false
     const components = object.classInfo.decl.components
     if (!components) return object === other
-    return components.every((k) => contentEquals(object.fields.get(k.name) ?? NULL, other.fields.get(k.name) ?? NULL))
+    return components.every((k) => this.valuesEqual(object.fields.get(k.name) ?? NULL, other.fields.get(k.name) ?? NULL))
+  }
+
+  /** `Objects.equals(a, b)`: like contentEquals, but the learner's classes decide with their own `equals`. */
+  valuesEqual(a: Value, b: Value): boolean {
+    return contentEquals(a, b, (object, other) => {
+      if (object === other) return true
+      const own = this.findMethod(object.classInfo, 'equals', [other])
+      return own ? this.truthValue(this.runMethod(own.classInfo, own.method, object, [other], own.method.line), own.method.line) : this.recordEquals(object, other)
+    })
+  }
+
+  /** The hash code Java would work with: the class's own `hashCode`, the components of a record, else the identity. */
+  hashOf(value: Value): number {
+    if (value.kind === 'null') return 0
+    if (value.kind === 'object') {
+      const own = this.findMethod(value.classInfo, 'hashCode', [])
+      if (own) return toNumber(this.runMethod(own.classInfo, own.method, value, [], own.method.line))
+      const components = value.classInfo.decl.components
+      if (components) return components.reduce((h, k) => (Math.imul(31, h) + this.hashOf(value.fields.get(k.name) ?? NULL)) | 0, 0)
+      return parseInt(identity(value), 16) | 0
+    }
+    if (value.kind === 'native' && value.data.list) return value.data.list.reduce((h, w) => (Math.imul(31, h) + this.hashOf(w)) | 0, 1)
+    if (value.kind === 'native' || value.kind === 'array' || value.kind === 'function') return parseInt(identity(value), 16) | 0
+    return toNumber(this.callMethod(value, 'hashCode', [], 0))
+  }
+
+  /**
+   * Whether a HashSet or HashMap takes two values for the same: equal hash codes AND equals. That is why
+   * a class with `equals` but without `hashCode` still ends up twice in a set - a classic mistake.
+   */
+  sameHashKey(a: Value, b: Value): boolean {
+    if (a.kind === 'object' && b.kind === 'object') return a === b || (this.hashOf(a) === this.hashOf(b) && this.valuesEqual(a, b))
+    return this.valuesEqual(a, b)
   }
 
   private enumStatic(classInfo: ClassInfo, name: string, args: Value[], line: number): Value {
