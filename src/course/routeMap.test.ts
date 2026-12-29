@@ -24,6 +24,12 @@ describe('route map of the course', () => {
     expect(map.columns).toBe(Math.max(...Object.values(columns)) + 1)
   })
 
+  it('leaves the columns before the later lines free for the details', () => {
+    const later = map.lines.slice(1).flatMap((line) => line.stations.map((s) => s.column))
+    expect(map.freeColumns).toBe(Math.min(...later))
+    expect(map.freeColumns).toBeGreaterThan(1)
+  })
+
   it('counts completed chapters per station', () => {
     const js = kurs[0]
     const done = buildRouteMap(kurs, BEREICHE, alleKapitel, [js.kapitel[0].id, js.kapitel[1].id])

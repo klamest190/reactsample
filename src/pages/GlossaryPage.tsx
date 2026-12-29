@@ -57,7 +57,7 @@ export function Glossar({ ziel }: { ziel?: string }) {
               <a
                 key={b}
                 href={'#/glossar/' + sortiert.find((e) => e.begriff[0].toUpperCase() === b)!.id}
-                className="rounded px-1.5 py-0.5 font-mono text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white dark:text-slate-400"
+                className="flex items-center justify-center rounded px-1.5 py-0.5 font-mono text-slate-500 pointer-coarse:size-11 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white dark:text-slate-400"
               >
                 {b}
               </a>
@@ -68,24 +68,25 @@ export function Glossar({ ziel }: { ziel?: string }) {
 
       {sichtbar.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t.sucheKeineTreffer}</p>}
 
-      <dl className="space-y-3">
+      {/* Entries separated by lines, not boxes: a list to read, on the reading width of the chapters. */}
+      <dl className="max-w-3xl divide-y divide-slate-200 dark:divide-slate-800">
         {sichtbar.map((eintrag) => (
           <div
             key={eintrag.id}
             id={'glossar-' + eintrag.id}
             tabIndex={-1}
-            className={`scroll-mt-24 space-y-2 rounded-xl border bg-white p-4 outline-none dark:bg-slate-900 ${
-              eintrag.id === ziel ? 'border-brand-500 ring-2 ring-brand-500/30' : 'border-slate-200 dark:border-slate-800'
+            className={`scroll-mt-20 space-y-2 py-6 outline-none ${
+              eintrag.id === ziel ? '-mx-4 rounded-lg bg-brand-50 px-4 dark:bg-brand-950/60' : ''
             }`}
           >
             <dt className="flex flex-wrap items-baseline gap-2">
               <span className="text-xl font-semibold">{eintrag.begriff}</span>
               {eintrag.deutsch && sprache === 'de' && (
-                <span className="text-sm text-slate-500 dark:text-slate-400">· {eintrag.deutsch}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">{eintrag.deutsch}</span>
               )}
             </dt>
-            <dd className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              <p>
+            <dd className="space-y-3 leading-relaxed text-slate-700 dark:text-slate-300">
+              <p className="max-w-2xl">
                 <Text text={eintrag.erklaerung[sprache]} />
               </p>
               {eintrag.code && <CodeBlock code={eintrag.code} language={eintrag.sprache} />}

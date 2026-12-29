@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useState } from 'react'
 import { Icon, Logo } from './components/Icon'
 import { Seitenleiste } from './components/Sidebar'
-import { Platzhalter } from './components/Ui'
+import { Platzhalter, TOUCH_TARGET } from './components/Ui'
 import { useFortschritt } from './context/ProgressContext'
 import { useTheme } from './context/ThemeContext'
 import { useHashRoute } from './hooks/useHashRoute'
@@ -23,7 +23,8 @@ const Suche = lazy(() => import('./components/Search').then((modul) => ({ defaul
 
 /** Quadratischer Knopf mit Symbol in der Kopfzeile - alle gleich hoch (h-8), damit die Zeile ruhig wirkt. */
 const KOPF_KNOPF =
-  'flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+  TOUCH_TARGET +
+  ' flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
 
 /**
  * App = Layout + Navigation + Lernfortschritt.
@@ -147,7 +148,7 @@ export default function App() {
           <div className="hidden items-center gap-2 sm:flex md:ml-auto" title={t.lernfortschritt}>
             <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
-                className="h-full rounded-full bg-emerald-600 transition-all"
+                className="h-full rounded-full bg-brand-600 transition-all dark:bg-brand-500"
                 style={{ width: prozent + '%' }}
               />
             </div>
@@ -160,7 +161,7 @@ export default function App() {
           <div
             role="group"
             aria-label={t.spracheWaehlen}
-            className="flex h-8 shrink-0 overflow-hidden rounded-lg border border-slate-200 text-xs font-semibold dark:border-slate-800"
+            className="flex h-8 shrink-0 rounded-lg border border-slate-200 text-xs font-semibold dark:border-slate-800"
           >
             {(['de', 'en'] as Sprache[]).map((s) => (
               <button
@@ -168,7 +169,7 @@ export default function App() {
                 onClick={() => setSprache(s)}
                 aria-pressed={sprache === s}
                 lang={s}
-                className={`px-2.5 uppercase transition ${
+                className={`relative px-2.5 uppercase transition first:rounded-l-[7px] last:rounded-r-[7px] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 ${
                   sprache === s
                     ? 'bg-brand-600 text-white'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'

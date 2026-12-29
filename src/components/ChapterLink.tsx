@@ -34,7 +34,7 @@ export function KapitelChip({ id }: { id: string }) {
   return (
     <a
       href={'#/' + kapitel.id}
-      className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-700 transition hover:border-brand-500 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-brand-400"
+      className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-xs text-slate-700 transition pointer-coarse:relative pointer-coarse:my-1.5 pointer-coarse:min-h-8 pointer-coarse:px-3 pointer-coarse:text-sm pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 hover:border-brand-500 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-brand-400"
     >
       <span className="text-slate-500 tabular-nums dark:text-slate-400">{kapitel.nummer}</span>
       {kapitel.titel[sprache]}

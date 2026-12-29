@@ -79,6 +79,8 @@ src/
   components/                App-Oberfläche
     Icon.tsx                 alle SVG-Icons (Strichstil) + Logo + Teil-Symbol - keine Emoji in der UI
     partStyle.ts             Icon/Kürzel je Kursteil, Farben je Bereich (BEREICH_STIL: eine Linie = eine Farbe)
+    StationDot.tsx           Stationspunkt der Streckenkarte (offen, begonnen, fertig) - das eine Zeichen für Fortschritt:
+                             Karte, Seitenleiste, Lernziele, Projektschritte
     scrollFocus.ts           focusableWhenScrolling: Scroll-Container per Tastatur erreichbar, solange sie scrollen
     Ui.tsx                   Bausteine der Kapiteltexte (Abschnitt, Absatz, Hinweis, Merke, Button, Karte …)
     Sidebar.tsx Search.tsx Outline.tsx ChapterLink.tsx ErrorBoundary.tsx
@@ -222,6 +224,12 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
   Linienfarben `frontend-*` (= brand), `backend-*` (Ocker), `tools-*` (Beere) - über `BEREICH_STIL` in
   `partStyle.ts`, nicht eine Farbe pro Teil. Schrift: Atkinson Hyperlegible Next (Text), JetBrains Mono
   (Code), beide über `@fontsource` ohne CDN.
+- **Fortschritt = `StationDot` in der Linienfarbe** des Bereichs (auch aktive Einträge in Seitenleiste und
+  Gliederung, über `BEREICH_STIL`). Grün (`emerald`) heißt nur: Code lief oder Test/Quiz bestanden.
+- **Touch-Ziele 44px**: kleine Knöpfe mit `TOUCH_TARGET` aus `Ui.tsx` (unsichtbarer Rand, braucht 12px Abstand),
+  Listen und Chips mit `pointer-coarse:`-Abständen.
+- **Die Route kann ein Ziel in der Seite haben** (`hooks-usestate/abschnitt-3`): für die Navigation nur den Teil
+  vor dem `/` vergleichen.
 - Beschriftungen in Satzschreibung: keine `uppercase`-Überschriften mit Sperrung, kein `→` an Knopftexten,
   kein „·“ als Trenner (Komma, Klammer, Doppelpunkt oder Abstand zwischen zwei Elementen).
   Kästen nur, wo sie etwas abgrenzen (Editor, Hinweis, gewählte Station) - keine Kartenwände.

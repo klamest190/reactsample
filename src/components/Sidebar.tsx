@@ -1,8 +1,9 @@
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
-import { BEREICHE, kurs } from '../course/course'
+import { BEREICHE, kurs, type Bereich } from '../course/course'
 import { Icon, TeilSymbol, type IconName } from './Icon'
 import { BEREICH_STIL } from './partStyle'
+import { StationDot } from './StationDot'
 import { Aufklapppfeil, KLEBT_MD, Taste } from './Ui'
 
 /**
@@ -22,9 +23,9 @@ import { Aufklapppfeil, KLEBT_MD, Taste } from './Ui'
 
 /**
  * Fortschritt eines Teils: noch nichts erledigt = nur die Kapitelzahl (ein leerer Ring
- * sähe aus wie ein Auswahlknopf), angefangen = Ring, fertig = grüner Haken.
+ * sähe aus wie ein Auswahlknopf), angefangen = Ring, fertig = the filled station of the route map.
  */
-function Fortschritt({ fertig, gesamt }: { fertig: number; gesamt: number }) {
+function Fortschritt({ fertig, gesamt, bereich }: { fertig: number; gesamt: number; bereich: Bereich }) {
   const umfang = 2 * Math.PI * 7
   if (fertig === 0) {
     return (
@@ -34,11 +35,7 @@ function Fortschritt({ fertig, gesamt }: { fertig: number; gesamt: number }) {
     )
   }
   if (gesamt > 0 && fertig === gesamt) {
-    return (
-      <span className="flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white">
-        <Icon name="haken" className="size-2.5" />
-      </span>
-    )
+    return <StationDot area={bereich} state="done" size="small" />
   }
   return (
     <svg viewBox="0 0 18 18" aria-hidden className="size-4 -rotate-90">
@@ -51,7 +48,7 @@ function Fortschritt({ fertig, gesamt }: { fertig: number; gesamt: number }) {
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeDasharray={`${(fertig / gesamt) * umfang} ${umfang}`}
-        className="stroke-brand-500"
+        className={BEREICH_STIL[bereich].ring}
       />
     </svg>
   )
@@ -77,6 +74,9 @@ export function Seitenleiste({
 }) {
   const { sprache } = useSprache()
   const t = useTexte()
+  // The route may carry a target inside the page ("hooks-usestate/abschnitt-3"). For the
+  // navigation only the page counts - otherwise a jump to a section loses the current chapter.
+  const [page] = route.split('/')
   // Überdauert das Neuladen - wer zehn Teile zuklappt, will sie nicht wieder offen vorfinden.
   const [umgeschaltet, setUmgeschaltet] = useLocalStorage<Record<string, { offen: boolean; route: string }>>(
     'lernpfad-teile',
@@ -84,16 +84,16 @@ export function Seitenleiste({
   )
 
   const seiten: { href: string; aktiv: boolean; label: string; icon: IconName }[] = [
-    { href: '#', aktiv: route === '', label: t.uebersicht, icon: 'start' },
-    { href: '#/glossar', aktiv: route.startsWith('glossar'), label: t.glossar, icon: 'buch' },
-    { href: '#/playground', aktiv: route.startsWith('playground'), label: t.playground, icon: 'spielwiese' },
+    { href: '#', aktiv: page === '', label: t.uebersicht, icon: 'start' },
+    { href: '#/glossar', aktiv: page === 'glossar', label: t.glossar, icon: 'buch' },
+    { href: '#/playground', aktiv: page === 'playground', label: t.playground, icon: 'spielwiese' },
   ]
 
   // Einträge unterhalb eines Teils: dezent, aktiver Eintrag mit Akzentlinie links.
-  const eintragStil = (aktiv: boolean) =>
-    `-ml-px flex items-baseline gap-2 rounded-r-md border-l-2 py-1 pr-2 pl-3 text-code leading-snug transition ${
+  const eintragStil = (aktiv: boolean, bereich: Bereich) =>
+    `-ml-px flex items-baseline gap-2 rounded-r-md border-l-2 py-1 pr-2 pl-3 text-code leading-snug transition pointer-coarse:py-3 ${
       aktiv
-        ? 'border-brand-500 bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+        ? `font-medium ${BEREICH_STIL[bereich].aktiv}`
         : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100'
     }`
 
@@ -174,7 +174,7 @@ export function Seitenleiste({
           schliessen()
           sucheOeffnen()
         }}
-        className="mb-3 flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-sm text-slate-500 shadow-xs transition hover:border-brand-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+        className="mb-3 flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-sm text-slate-500 shadow-xs pointer-coarse:py-3 transition hover:border-brand-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
       >
         <Icon name="suche" className="size-4 text-slate-400" />
         <span className="flex-1">{t.sucheOeffnen}</span>
@@ -187,7 +187,7 @@ export function Seitenleiste({
             <a
               href={s.href}
               aria-current={s.aktiv ? 'page' : undefined}
-              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition ${
+              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition pointer-coarse:py-3 ${
                 s.aktiv
                   ? 'bg-white font-medium text-slate-900 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-800'
                   : 'text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800/60'
@@ -212,19 +212,19 @@ export function Seitenleiste({
           {kurs.filter((teil) => teil.bereich === bereich).map((teil) => {
             const fertig = teil.kapitel.filter((k) => erledigt.includes(k.id)).length
             const istProjekt = teil.id === 'projekt'
-            const enthaeltAktives = teil.kapitel.some((k) => k.id === route) || (istProjekt && route === 'projekt')
+            const enthaeltAktives = teil.kapitel.some((k) => k.id === page) || (istProjekt && page === 'projekt')
             const manuell = umgeschaltet[teil.id]
-            const istOffen = manuell && (!enthaeltAktives || manuell.route === route) ? manuell.offen : enthaeltAktives
+            const istOffen = manuell && (!enthaeltAktives || manuell.route === page) ? manuell.offen : enthaeltAktives
             const listenId = 'teil-' + teil.id
 
             return (
               <div key={teil.id} className="mb-0.5">
                 <button
-                  onClick={() => setUmgeschaltet((alt) => ({ ...alt, [teil.id]: { offen: !istOffen, route } }))}
+                  onClick={() => setUmgeschaltet((alt) => ({ ...alt, [teil.id]: { offen: !istOffen, route: page } }))}
                   aria-expanded={istOffen}
                   aria-controls={listenId}
                   title={`${t.teil} ${teil.nummer}: ${teil.titel[sprache]}, ${fertig}/${teil.kapitel.length} ${t.erledigt}`}
-                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition hover:bg-slate-200/60 dark:hover:bg-slate-800/60"
+                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition hover:bg-slate-200/60 pointer-coarse:py-2.5 dark:hover:bg-slate-800/60"
                 >
                   <TeilSymbol teil={teil.id} />
                   <span
@@ -235,7 +235,7 @@ export function Seitenleiste({
                   <span className="sr-only">
                     {fertig}/{teil.kapitel.length} {t.erledigt}
                   </span>
-                  <Fortschritt fertig={fertig} gesamt={teil.kapitel.length} />
+                  <Fortschritt fertig={fertig} gesamt={teil.kapitel.length} bereich={bereich} />
                   <Aufklapppfeil offen={istOffen} />
                 </button>
 
@@ -245,8 +245,8 @@ export function Seitenleiste({
                       <li>
                         <a
                           href="#/projekt"
-                          aria-current={route === 'projekt' ? 'page' : undefined}
-                          className={eintragStil(route === 'projekt')}
+                          aria-current={page === 'projekt' ? 'page' : undefined}
+                          className={eintragStil(page === 'projekt', bereich)}
                         >
                           <Icon name="raster" className="size-3.5 self-center opacity-60" />
                           <span className="flex-1">{t.uebersicht}</span>
@@ -254,17 +254,17 @@ export function Seitenleiste({
                       </li>
                     )}
                     {teil.kapitel.map((k, i) => {
-                      const istAktiv = k.id === route
+                      const istAktiv = k.id === page
                       const istErledigt = erledigt.includes(k.id)
                       return (
                         <li key={k.id}>
-                          <a href={'#/' + k.id} aria-current={istAktiv ? 'page' : undefined} className={eintragStil(istAktiv)}>
+                          <a href={'#/' + k.id} aria-current={istAktiv ? 'page' : undefined} className={eintragStil(istAktiv, bereich)}>
                             <span className="w-4 shrink-0 text-right text-2xs text-slate-600 tabular-nums dark:text-slate-400">
                               {i + 1}
                             </span>
                             <span className="flex-1">{k.titel[sprache]}</span>
                             {istErledigt && (
-                              <span className="self-center text-emerald-500">
+                              <span className={`self-center ${BEREICH_STIL[bereich].text}`}>
                                 <Icon name="haken" className="size-3.5" />
                                 <span className="sr-only">{t.erledigt}</span>
                               </span>

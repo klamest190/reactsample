@@ -28,10 +28,11 @@ export const TEIL_STIL: Record<string, { icon: IconName; kuerzel?: string }> = {
  *   kachel: the part badge         linie: travelled track      rand: dashed track, station ring
  *   halo:   ring around "you are here"     deko: underline of the chosen station     punkt: filled station
  *   text:   line-coloured text (AA on white and on slate-900)     spur: tinted surface
+ *   aktiv:  current entry in the sidebar     ring: progress ring (SVG stroke)
  */
 export const BEREICH_STIL: Record<
   Bereich,
-  { kachel: string; linie: string; rand: string; halo: string; deko: string; punkt: string; text: string; spur: string }
+  Record<'kachel' | 'linie' | 'rand' | 'halo' | 'deko' | 'punkt' | 'text' | 'spur' | 'aktiv' | 'ring', string>
 > = {
   frontend: {
     kachel: 'bg-frontend-100 text-frontend-800 ring-frontend-500/30 dark:bg-frontend-400/15 dark:text-frontend-200 dark:ring-frontend-300/25',
@@ -42,6 +43,8 @@ export const BEREICH_STIL: Record<
     punkt: 'bg-frontend-600',
     text: 'text-frontend-700 dark:text-frontend-300',
     spur: 'bg-frontend-200 dark:bg-frontend-900',
+    aktiv: 'border-frontend-500 bg-frontend-50 text-frontend-700 dark:bg-frontend-500/10 dark:text-frontend-300',
+    ring: 'stroke-frontend-500',
   },
   backend: {
     kachel: 'bg-backend-100 text-backend-800 ring-backend-500/30 dark:bg-backend-400/15 dark:text-backend-200 dark:ring-backend-300/25',
@@ -52,6 +55,8 @@ export const BEREICH_STIL: Record<
     punkt: 'bg-backend-600',
     text: 'text-backend-700 dark:text-backend-300',
     spur: 'bg-backend-200 dark:bg-backend-900',
+    aktiv: 'border-backend-500 bg-backend-50 text-backend-700 dark:bg-backend-500/10 dark:text-backend-300',
+    ring: 'stroke-backend-500',
   },
   tools: {
     kachel: 'bg-tools-100 text-tools-800 ring-tools-500/30 dark:bg-tools-400/15 dark:text-tools-200 dark:ring-tools-300/25',
@@ -62,6 +67,8 @@ export const BEREICH_STIL: Record<
     punkt: 'bg-tools-600',
     text: 'text-tools-700 dark:text-tools-300',
     spur: 'bg-tools-200 dark:bg-tools-900',
+    aktiv: 'border-tools-500 bg-tools-50 text-tools-700 dark:bg-tools-500/10 dark:text-tools-300',
+    ring: 'stroke-tools-500',
   },
 }
 

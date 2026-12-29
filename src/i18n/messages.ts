@@ -226,6 +226,7 @@ const de = {
   projektText:
     'Der rote Faden durch alle Teile: Eine ToDo-App wächst Schritt für Schritt mit deinem Wissen - von reinen JavaScript-Funktionen bis zu Context und Daten laden. Jeder Schritt beginnt mit dem Ergebnis des vorherigen, du kannst also überall einsteigen.',
   projektStarten: 'Mit Schritt 1 beginnen',
+  projektWeiter: (n: number) => `Weiter mit Schritt ${n}`,
   schrittNr: (n: number) => `Schritt ${n}`,
   anforderungen: 'Anforderungen',
   schrittStart: (n: number) => `Der Editor startet mit dem Ergebnis von Schritt ${n} - du kannst also direkt hier einsteigen.`,
@@ -453,6 +454,7 @@ const en: Texte = {
   projektText:
     'The common thread through all parts: a todo app grows step by step with your knowledge - from plain JavaScript functions to context and data fetching. Every step starts with the result of the previous one, so you can jump in anywhere.',
   projektStarten: 'Start with step 1',
+  projektWeiter: (n) => `Continue with step ${n}`,
   schrittNr: (n) => `Step ${n}`,
   anforderungen: 'Requirements',
   schrittStart: (n) => `The editor starts with the result of step ${n} - so you can jump in right here.`,

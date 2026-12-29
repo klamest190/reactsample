@@ -1,7 +1,8 @@
 import { Fragment, useMemo, useState, type CSSProperties } from 'react'
 import { Icon, TeilSymbol, type IconName } from '../components/Icon'
 import { BEREICH_STIL } from '../components/partStyle'
-import { Button, Taste } from '../components/Ui'
+import { StationDot, type StationState } from '../components/StationDot'
+import { Button, Taste, TOUCH_TARGET } from '../components/Ui'
 import { useFortschritt } from '../context/ProgressContext'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
 import { alleKapitel, BEREICHE, kurs, type KapitelMitTeil } from '../course/course'
@@ -12,8 +13,8 @@ import { buildRouteMap, type RouteMap, type Station } from '../course/routeMap'
  *
  * The centre is the route map: one line per area, one station per part (see
  * course/routeMap.ts). The travelled stretch of a line is solid, the rest dashed - the map
- * is the progress display. Picking a station shows its chapters below the map
- * (on narrow screens directly under the station).
+ * is the progress display. Picking a station shows its chapters in the corner the later lines
+ * leave free (on narrow screens directly under the station).
  */
 export function Startseite({
   erledigt,
@@ -33,7 +34,6 @@ export function Startseite({
   const karte = useMemo(() => buildRouteMap(kurs, BEREICHE, alleKapitel, erledigt), [erledigt])
   const [gewaehlt, setGewaehlt] = useState<string | null>(naechstes?.teil.id ?? kurs[0].id)
   const waehlen = (id: string) => setGewaehlt((alt) => (alt === id ? null : id))
-  const gewaehlteStation = karte.lines.flatMap((linie) => linie.stations).find((s) => s.part.id === gewaehlt)
 
   const nachschlagen: { href: string; icon: IconName; titel: string; text: string }[] = [
     { href: '#/glossar', icon: 'buch', titel: t.glossar, text: t.kartenGlossar },
@@ -44,7 +44,7 @@ export function Startseite({
 
   return (
     <div className="max-w-6xl space-y-14">
-      <section className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-12">
+      <section className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] xl:gap-12">
         <div className="space-y-4">
           <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">{t.heroTitel}</h1>
           <p className="max-w-2xl text-xl leading-relaxed text-slate-600 dark:text-slate-400">{t.heroText}</p>
@@ -66,12 +66,7 @@ export function Startseite({
           <Legende />
         </div>
 
-        <KarteQuer karte={karte} hier={naechstes?.teil.id} gewaehlt={gewaehlt} waehlen={waehlen} />
-        {gewaehlteStation && (
-          <div className="hidden lg:block">
-            <TeilDetail id="teil-detail" station={gewaehlteStation} erledigt={erledigt} />
-          </div>
-        )}
+        <KarteQuer karte={karte} hier={naechstes?.teil.id} gewaehlt={gewaehlt} waehlen={waehlen} erledigt={erledigt} />
         <KarteSenkrecht karte={karte} hier={naechstes?.teil.id} gewaehlt={gewaehlt} waehlen={waehlen} erledigt={erledigt} />
       </section>
 
@@ -172,7 +167,7 @@ function NaechstesKapitel({
 
   if (!kapitel) {
     return (
-      <p className="flex items-center gap-2 rounded-2xl bg-white p-6 font-semibold text-emerald-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-emerald-400 dark:ring-slate-800">
+      <p className="flex items-center gap-2 rounded-2xl bg-white p-6 font-semibold text-brand-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-brand-300 dark:ring-slate-800">
         <Icon name="pokal" className="size-5" />
         {t.allesGeschafft}
       </p>
@@ -180,7 +175,7 @@ function NaechstesKapitel({
   }
   const stil = BEREICH_STIL[kapitel.teil.bereich]
   return (
-    <div className={`rounded-2xl border-t-4 bg-white p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 ${stil.rand}`}>
+    <div className={`max-w-2xl rounded-2xl border-t-4 bg-white p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 ${stil.rand}`}>
       <p className="text-sm text-slate-600 dark:text-slate-400">{t.alsNaechstes}</p>
       <p className={`mt-3 flex items-center gap-2 text-sm font-semibold ${stil.text}`}>
         <TeilSymbol teil={kapitel.teil.id} groesse="klein" />
@@ -204,20 +199,33 @@ function NaechstesKapitel({
   )
 }
 
-type KartenProps = { karte: RouteMap; hier: string | undefined; gewaehlt: string | null; waehlen: (id: string) => void }
+type KartenProps = {
+  karte: RouteMap
+  hier: string | undefined
+  gewaehlt: string | null
+  waehlen: (id: string) => void
+  erledigt: string[]
+}
 
 /**
  * Ab lg: die Linien waagerecht in einem Raster, eine Spalte pro Station. Jede Linie belegt
  * drei Zeilen (Name, Gleis, Stationsnamen); das Gleis ist genau 2rem hoch, damit Umstiege
  * und Strecken auf der Mitte der Punkte ansetzen.
+ *
+ * The chapters of the chosen station stand under the first line, left of where the later lines
+ * start (`freeColumns`) - so a click shows its result in view instead of below the map. The last
+ * row (1fr) takes the extra height of a long list, the lines keep their distance.
  */
-function KarteQuer({ karte, hier, gewaehlt, waehlen }: KartenProps) {
+function KarteQuer({ karte, hier, gewaehlt, waehlen, erledigt }: KartenProps) {
   const { sprache } = useSprache()
   const t = useTexte()
   const raster: CSSProperties = {
     gridTemplateColumns: `repeat(${karte.columns}, minmax(0, 1fr))`,
-    gridTemplateRows: karte.lines.map(() => 'auto 2rem auto').join(' '),
+    gridTemplateRows: karte.lines.map(() => 'auto 2rem auto').join(' ') + ' 1fr',
   }
+  // Fewer than two free columns are too narrow for the chapter list - then it goes below the map.
+  const cornerFree = karte.freeColumns > 1
+  const station = karte.lines.flatMap((linie) => linie.stations).find((s) => s.part.id === gewaehlt)
 
   return (
     <div className="hidden lg:grid" style={raster}>
@@ -277,7 +285,7 @@ function KarteQuer({ karte, hier, gewaehlt, waehlen }: KartenProps) {
                   style={{ gridColumn: s.column + 1, gridRow: `${3 * li + 2} / span 2` }}
                 >
                   <span className="flex h-8 items-center">
-                    <Punkt station={s} hier={hier === s.part.id} />
+                    <StationDot area={linie.area} state={stateOf(s)} here={hier === s.part.id} />
                   </span>
                   <span
                     className={`mt-1 bg-slate-50 px-1 text-sm leading-tight font-semibold decoration-2 underline-offset-4 dark:bg-slate-950 ${
@@ -297,12 +305,21 @@ function KarteQuer({ karte, hier, gewaehlt, waehlen }: KartenProps) {
           </Fragment>
         )
       })}
+
+      {station && (
+        <div
+          className={cornerFree ? 'pt-8 pr-8' : 'pt-8'}
+          style={cornerFree ? { gridColumn: `1 / ${karte.freeColumns + 1}`, gridRow: '4 / -1' } : { gridColumn: '1 / -1', gridRow: '-2' }}
+        >
+          <TeilDetail id="teil-detail" station={station} erledigt={erledigt} />
+        </div>
+      )}
     </div>
   )
 }
 
 /** Unter lg: jede Linie senkrecht, die Kapitel klappen direkt unter der gewählten Station auf. */
-function KarteSenkrecht({ karte, hier, gewaehlt, waehlen, erledigt }: KartenProps & { erledigt: string[] }) {
+function KarteSenkrecht({ karte, hier, gewaehlt, waehlen, erledigt }: KartenProps) {
   const { sprache } = useSprache()
   const t = useTexte()
   const spalteVon = new Map(karte.lines.flatMap((linie) => linie.stations.map((s) => [s.part.id, s.column])))
@@ -333,13 +350,13 @@ function KarteSenkrecht({ karte, hier, gewaehlt, waehlen, erledigt }: KartenProp
                       </span>
                     )}
                     <span className="absolute top-0 left-0 flex size-8 items-center justify-center">
-                      <Punkt station={s} hier={hier === s.part.id} />
+                      <StationDot area={linie.area} state={stateOf(s)} here={hier === s.part.id} />
                     </span>
                     <button
                       onClick={() => waehlen(s.part.id)}
                       aria-expanded={offen}
                       aria-controls={offen ? `teil-detail-${s.part.id}` : undefined}
-                      className="flex min-h-8 w-full flex-wrap items-baseline gap-x-2 rounded-lg text-left"
+                      className={`${TOUCH_TARGET} flex min-h-8 w-full flex-wrap items-baseline gap-x-2 rounded-lg text-left`}
                     >
                       <span className={`font-semibold decoration-2 underline-offset-4 ${offen ? `underline ${stil.deko}` : ''}`}>
                         {s.part.kurztitel[sprache]}
@@ -371,27 +388,8 @@ function KarteSenkrecht({ karte, hier, gewaehlt, waehlen, erledigt }: KartenProp
   )
 }
 
-/**
- * Eine Station: offen (Ring), begonnen (Ring mit Kern), geschafft (gefüllt mit Haken).
- * "Du bist hier" bekommt einen Hof in der Linienfarbe.
- */
-function Punkt({ station, hier }: { station: Station; hier: boolean }) {
-  const stil = BEREICH_STIL[station.part.bereich]
-  const geschafft = station.done === station.total
-  return (
-    <span
-      className={`flex size-6 items-center justify-center rounded-full border-4 ${stil.rand} ${
-        geschafft ? `${stil.punkt} text-white` : 'bg-white dark:bg-slate-950'
-      } ${hier ? `ring-6 ${stil.halo}` : ''}`}
-    >
-      {geschafft ? (
-        <Icon name="haken" className="size-3" />
-      ) : station.done > 0 ? (
-        <span className={`size-2 rounded-full ${stil.punkt}`} />
-      ) : null}
-    </span>
-  )
-}
+const stateOf = (station: Station): StationState =>
+  station.done === station.total ? 'done' : station.done > 0 ? 'started' : 'open'
 
 /** Die drei Zustände einer Station - in Grau, sie gelten für alle Linien. */
 function Legende() {
@@ -419,7 +417,7 @@ function Legende() {
   )
 }
 
-/** Die Kapitel der gewählten Station - unter der Karte (ab lg) oder unter der Station. */
+/** Die Kapitel der gewählten Station - neben den späteren Linien (ab lg) oder unter der Station. */
 function TeilDetail({
   id,
   station,
@@ -437,7 +435,7 @@ function TeilDetail({
   const stil = BEREICH_STIL[teil.bereich]
 
   return (
-    <div id={id} className={`rounded-xl border-l-4 bg-white p-5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 ${stil.rand}`}>
+    <div id={id} className={`@container rounded-xl border-l-4 bg-white p-5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 ${stil.rand}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <TeilSymbol teil={teil.id} groesse="gross" />
@@ -459,16 +457,16 @@ function TeilDetail({
         </p>
       )}
       {/* Spalten statt Raster: die Kapitel laufen von oben nach unten, wie man sie liest. */}
-      <ol className="mt-4 gap-x-6 sm:columns-2 xl:columns-3">
+      <ol className="mt-4 gap-x-4 @md:columns-2">
         {teil.kapitel.map((k, i) => (
           <li key={k.id} className="break-inside-avoid">
-            <a href={'#/' + k.id} className="flex gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+            <a href={'#/' + k.id} className="flex gap-2 rounded-md px-2 py-1.5 text-sm pointer-coarse:py-3 hover:bg-slate-100 dark:hover:bg-slate-800">
               <span className="w-8 shrink-0 text-slate-600 tabular-nums dark:text-slate-400">
                 {teil.nummer}.{i + 1}
               </span>
               <span className="flex-1">{k.titel[sprache]}</span>
               {erledigt.includes(k.id) && (
-                <span className="self-center text-emerald-600 dark:text-emerald-400">
+                <span className={`self-center ${stil.text}`}>
                   <Icon name="haken" className="size-4" />
                   <span className="sr-only">{t.erledigt}</span>
                 </span>

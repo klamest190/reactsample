@@ -23,7 +23,13 @@ export type Line = { area: Bereich; stations: Station[] }
 /** A vertical connector between two lines in one column (indexes into `lines`). */
 export type Transfer = { column: number; fromLine: number; toLine: number }
 
-export type RouteMap = { columns: number; lines: Line[]; transfers: Transfer[] }
+export type RouteMap = {
+  columns: number
+  /** Columns on the left that only the first line uses - room for the details of a station. */
+  freeColumns: number
+  lines: Line[]
+  transfers: Transfer[]
+}
 
 export function buildRouteMap(parts: Teil[], areas: Bereich[], chapters: KapitelMitTeil[], completed: string[]): RouteMap {
   const partOfChapter = new Map(chapters.map((k) => [k.id, k.teil]))
@@ -66,5 +72,6 @@ export function buildRouteMap(parts: Teil[], areas: Bereich[], chapters: Kapitel
   })
 
   const columns = Math.max(...lines.flatMap((line) => line.stations.map((s) => s.column + 1)))
-  return { columns, lines, transfers }
+  const freeColumns = Math.min(columns, ...lines.slice(1).map((line) => line.stations[0].column))
+  return { columns, freeColumns, lines, transfers }
 }

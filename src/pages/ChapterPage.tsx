@@ -3,6 +3,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 import { GliederungMelden, type Abschnittseintrag } from '../components/Outline'
 import { Icon, TeilSymbol } from '../components/Icon'
 import { BEREICH_STIL } from '../components/partStyle'
+import { StationDot } from '../components/StationDot'
 import { focusableWhenScrolling } from '../components/scrollFocus'
 import { Button, KARTE, Platzhalter } from '../components/Ui'
 import { KapitelChip } from '../components/ChapterLink'
@@ -77,9 +78,18 @@ export function KapitelSeite({
   const spalte = spaet ? 'min-w-0 space-y-10' : 'min-w-0 max-w-3xl space-y-10'
   const ohneRand = spaet ? '2xl:hidden' : 'xl:hidden'
   const mitRand = spaet ? 'hidden 2xl:block' : 'hidden xl:block'
+  const bereich = kapitel.teil.bereich
+  // Plain bullets until the chapter is done, then the filled station: a check in front of an unread
+  // goal claimed the opposite, an empty ring would look like a radio button.
   const lernziele = kapitel.lernziele[sprache].map((ziel) => (
     <li key={ziel} className="flex gap-2">
-      <Icon name="haken" className="mt-0.5 size-4 text-emerald-600 dark:text-emerald-400" />
+      <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+        {istErledigt ? (
+          <StationDot area={bereich} state="done" size="small" />
+        ) : (
+          <span aria-hidden className={`size-1.5 rounded-full ${BEREICH_STIL[bereich].linie}`} />
+        )}
+      </span>
       {ziel}
     </li>
   ))
@@ -91,7 +101,7 @@ export function KapitelSeite({
       <div className={raster}>
         <article className={spalte}>
           <header className="space-y-4">
-            <p className={`flex items-center gap-2 text-sm font-semibold ${BEREICH_STIL[kapitel.teil.bereich].text}`}>
+            <p className={`flex items-center gap-2 text-sm font-semibold ${BEREICH_STIL[bereich].text}`}>
               <TeilSymbol teil={kapitel.teil.id} groesse="klein" />
               {t.teil} {kapitel.teil.nummer}: {kapitel.teil.titel[sprache]}
             </p>
@@ -135,14 +145,14 @@ export function KapitelSeite({
                 <h2 id="gliederung-titel" className="mb-3 font-semibold">
                   {t.aufDieserSeite}
                 </h2>
-                <ol className="space-y-1">
+                <ol className="space-y-1 pointer-coarse:space-y-6 pointer-coarse:py-2">
                   {gliederung.map((abschnitt, i) => (
                     <li key={abschnitt.id} className="flex gap-2">
                       <span className="w-4 shrink-0 text-right text-slate-500 tabular-nums dark:text-slate-400">{i + 1}</span>
                       {/* Eine Route, kein nacktes #fragment - sonst denkt der Hash-Router, die Seite wechselt. */}
                       <a
                         href={`#/${kapitel.id}/${abschnitt.id}`}
-                        className="text-slate-700 hover:text-brand-700 hover:underline dark:text-slate-300 dark:hover:text-brand-300"
+                        className="flex-1 text-slate-700 hover:text-brand-700 hover:underline pointer-coarse:-my-3 pointer-coarse:py-3 dark:text-slate-300 dark:hover:text-brand-300"
                       >
                         {abschnitt.titel}
                       </a>
@@ -218,8 +228,8 @@ export function KapitelSeite({
             <div className="flex flex-wrap items-center gap-3">
               {istErledigt ? (
                 <>
-                  <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                    <Icon name="kreisHaken" className="size-5" />
+                  <span className={`flex items-center gap-2 font-medium ${BEREICH_STIL[bereich].text}`}>
+                    <StationDot area={bereich} state="done" />
                     {t.kapitelAbgeschlossen}
                   </span>
                   <button
@@ -231,7 +241,6 @@ export function KapitelSeite({
                 </>
               ) : (
                 <Button
-                  variante="erfolg"
                   groesse="gross"
                   onClick={() => {
                     erledigtSetzen(true)
@@ -297,7 +306,7 @@ export function KapitelSeite({
                           aria-current={aktiv ? 'location' : undefined}
                           className={`-ml-px block border-l-2 py-1 pl-3 leading-snug transition ${
                             aktiv
-                              ? 'border-brand-500 font-medium text-brand-700 dark:text-brand-300'
+                              ? `font-medium ${BEREICH_STIL[bereich].rand} ${BEREICH_STIL[bereich].text}`
                               : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100'
                           }`}
                         >

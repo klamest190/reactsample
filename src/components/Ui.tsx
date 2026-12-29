@@ -26,6 +26,12 @@ export const FOKUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
 
 /**
+ * Touch target for controls that stay visually small (8 = 32px): on touch screens an invisible
+ * border of 6px around them makes it 44px. Needs a gap of 12px to the next control.
+ */
+export const TOUCH_TARGET = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5'
+
+/**
  * Spalte, die neben dem Inhalt am Kopf klebt und selbst scrollt.
  * 5rem Abstand = Kopfzeile, 6rem Höhenabzug = Kopfzeile + Luft unten.
  */
@@ -208,7 +214,7 @@ export function Merke({ punkte }: { punkte: ReactNode[] }) {
  * `ButtonHTMLAttributes<HTMLButtonElement>` liefert die Typen dafür,
  * Rest-Spread `{...rest}` gibt sie ans DOM-Element weiter.
  */
-type Variante = 'primaer' | 'sekundaer' | 'gefahr' | 'erfolg'
+type Variante = 'primaer' | 'sekundaer' | 'gefahr'
 type Groesse = 'normal' | 'gross'
 
 /** Klassen für Button und ButtonLink - beide sehen gleich aus, nur das Element unterscheidet sich. */
@@ -227,7 +233,6 @@ function knopfKlassen(variante: Variante, groesse: Groesse, className: string) {
     sekundaer:
       'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
     gefahr: 'bg-rose-600 text-white hover:bg-rose-700',
-    erfolg: 'bg-emerald-700 text-white hover:bg-emerald-800',
   }
 
   return `${basis} ${groessen[groesse]} ${varianten[variante]} ${className}`
