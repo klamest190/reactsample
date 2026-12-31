@@ -37,7 +37,8 @@ server, nothing locked.
 ## Terminology
 
 "Kurs"/"course" is one of the 13 parts; its number is shown as "Teil 7"/"Part 7" because the texts refer to it that
-way. "Kapitel"/"chapter" is one lesson. Exercises have four levels: predict, find the bug, complete, write freely.
+way. "Kapitel"/"chapter" is one lesson and consists of steps ("Schritt"/"step"): its
+sections, quiz with summary, more exercises. Exercises have four levels: predict, find the bug, complete, write freely.
 
 ## Brand Commitments
 

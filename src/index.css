@@ -44,7 +44,7 @@
    z.B. --color-brand-500 -> bg-brand-500 / text-brand-500 / border-brand-500 */
 @theme {
   /* Cobalt: the one accent of the app - actions, the current position and progress. Everything
-     else is neutral slate; the navy of the header, the start band and all code is slate-900/950.
+     else is neutral slate; the navy of all code is slate-900/950.
      Text steps checked against WCAG AA: -600/-700 on white and slate-50/100, -300/-400 on
      slate-900/950. White text from -600 upwards. */
   --color-brand-50: oklch(0.97 0.016 258);

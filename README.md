@@ -139,7 +139,9 @@ Teil 13 setzt keinen anderen Teil voraus: Python beginnt bei der ersten Zeile, d
 
 Zum Nachschlagen gibt es außerdem:
 
-- **Kursseiten** (`#/kurs/python`) mit allen Kapiteln, Fortschritt und den Kursen, auf denen sie aufbauen
+- **Schritt für Schritt**: Jedes Kapitel ist in Schritte geteilt, dazu Quiz und Übungen. Die Startseite führt zum zuletzt
+  offenen Schritt zurück. Wer lieber am Stück liest, schaltet oben auf „Alles auf einer Seite“ um
+- **Kursseiten** (`#/kurs/python`) mit allen Kapiteln in Einheiten, Fortschritt und den Kursen, auf denen sie aufbauen
 - **Übungsliste** (`#/uebungen`): alle Zusatzübungen, filterbar nach Stufe, Kurs und Stand
 - **🔍 Suche** (`Strg`/`⌘` + `K`) über Kurse, Kapitel, Stichworte, Glossar und Projektschritte
 - **📚 Glossar** mit rund 130 Begriffen (`#/glossar/closure` springt direkt zu einem Eintrag)
@@ -253,7 +255,7 @@ src/
     sql/                 🐘 Teil 9, gleicher Aufbau - der Code in den .code.ts ist SQL
     claude/              🤖 Teile 10 + 11 als Daten: eine Datei pro Lektion, ClaudeLesson.tsx (geteilte Ansicht)
     python/              🐍 Teil 13, gleicher Aufbau - der Code in den .code.ts ist Python
-    snippets.ts            Das Codefenster jedes Kurses (Startseite, Kursseite)
+    units.ts               Einheiten jedes Kurses
     demos/                 Interaktive TypeScript-Demos, von beiden Sprachfassungen genutzt
     playground/            Vorlagen und Bausteine der Playgrounds, eine Datei pro Teil (siehe unten)
   learning/                  Die Lern-Bausteine
@@ -280,7 +282,7 @@ src/
     reactTestKit.ts        Mini-Testing-Library für React-Übungen
     source.ts              js`…` / java`…` Tag für Codebeispiele (roh, automatisch ausgerückt)
   pages/
-    HomePage.tsx           Nächstes Kapitel und Kurskatalog nach Bereichen
+    HomePage.tsx           Letzter Schritt oder Start-Editor, darunter die Kurse nach Bereichen
     CoursePage.tsx         Ein Kurs oder Projekt: Kapitel, Fortschritt, Vorwissen
     ChapterPage.tsx        Rahmen eines Kapitels: Kopf mit "Baut auf", Lernziele, Inhalt, Übungen
     ExercisesPage.tsx      Alle Übungen mit Filtern
@@ -289,8 +291,9 @@ src/
   components/
     Ui.tsx                 Abschnitt, P, Demo, Hinweis, Merke, Button, Eingabe, …
     Header.tsx             Kopfzeile: Kurse, Übungen, Playground, Glossar, Suche, Fortschritt
-    CourseNav.tsx          Kapitel des Kurses neben der Lektion, einklappbar, am Handy als Overlay
-    LessonBar.tsx          Leiste unten: vor, zurück, Kapitel abschließen
+    CourseArt.tsx          Das Bild jedes Kurses als SVG
+    CourseNav.tsx          Kapitel und Schritte des Kurses neben der Lektion, einklappbar, am Handy als Overlay
+    LessonBar.tsx          Leiste unten: zurück, weiter zum nächsten Schritt, Kapitel abschließen
     Search.tsx             Suchdialog (Strg/⌘ + K), komplett per Tastatur bedienbar
     ChapterLink.tsx        Links auf Kapitel: <Verweis nr="1.6" />, <KapitelChip id="…" />
     ErrorBoundary.tsx      Klassen-Komponente, die Render-Fehler abfängt
@@ -690,4 +693,4 @@ Für ein Kapitel aus **Teil 9** an jedes `<TryIt>` `modus="sql"` schreiben und i
 Für ein Kapitel aus **Teil 13** an jedes `<TryIt>` `mode="python"` schreiben und im `.code.ts` den Tag `python\`…\``
 verwenden. `npm test -- python` führt alle Beispiele aus.
 
-Ein **neuer Kurs** braucht außerdem ein Codefenster in `src/course/snippets.ts` - der Integritätstest meldet, wenn es fehlt.
+Ein **neuer Kurs** braucht außerdem ein Bild in `src/components/courseArtShapes.tsx` und bei mehr als fünf Kapiteln Einheiten in `src/course/units.ts`.

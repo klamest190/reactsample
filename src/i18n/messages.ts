@@ -6,7 +6,6 @@
  * so kann keine Übersetzung vergessen werden.
  */
 
-import type { IconName } from '../components/Icon'
 
 const de = {
   // --- Kopfzeile & Navigation ---------------------------------------------------
@@ -21,9 +20,9 @@ const de = {
   teil: 'Teil',
   erledigt: 'erledigt',
   bereiche: {
-    frontend: { titel: 'Frontend', text: 'Browser & Oberfläche' },
-    backend: { titel: 'Backend', text: 'Server & Container' },
-    tools: { titel: 'KI & Werkzeuge', text: 'Claude Code & Python' },
+    frontend: { titel: 'Frontend', text: 'Alles, was im Browser passiert: erst die Sprache, dann React, am Ende deine eigene App.' },
+    backend: { titel: 'Backend', text: 'Die Seite, die niemand sieht: Java, eine REST-API mit Spring Boot, eine echte Datenbank und Docker.' },
+    tools: { titel: 'KI & Werkzeuge', text: 'Mit KI arbeiten und verstehen, wie sie funktioniert - bis zum selbst gebauten Agenten.' },
   },
 
   // --- Startseite ------------------------------------------------------------------
@@ -42,17 +41,19 @@ const de = {
   kursOhneVorwissen: 'Kein Vorwissen aus anderen Kursen nötig.',
   kursPlayground: 'Frei ausprobieren',
   projektAbzeichen: 'Projekt',
+  // Lessons step by step
+  schrittVon: (nummer: number, gesamt: number) => `Schritt ${nummer} von ${gesamt}`,
+  schrittWeiter: 'Weiter',
+  schrittZurueck: 'Zurück',
+  schrittQuiz: 'Quiz und Zusammenfassung',
+  schrittUebungen: 'Weitere Übungen',
+  ansichtSeite: 'Alles auf einer Seite',
+  ansichtSchritte: 'Schritt für Schritt',
+  heroEditorAufgabe: 'Das ist ein echter Editor. Setz deinen Namen ein und führ den Code aus.',
   jetztStarten: 'Jetzt starten',
   weiterLernen: 'Weiter lernen',
   allesGeschafft: 'Du hast alle Kapitel abgeschlossen!',
   kursUmfang: (kapitel: number, stunden: number) => `${kapitel} Kapitel, ca. ${stunden} Stunden`,
-  soLernstDu: 'So lernst du hier',
-  schritte: [
-    { icon: 'buch' as IconName, titel: 'Verstehen', text: 'Kurze Erklärungen mit Codebeispielen.' },
-    { icon: 'kolben' as IconName, titel: 'Ausprobieren', text: 'Code direkt im Browser ändern und ausführen.' },
-    { icon: 'hantel' as IconName, titel: 'Üben', text: 'Aufgaben mit automatischen Tests und Musterlösung.' },
-    { icon: 'kreisHaken' as IconName, titel: 'Prüfen', text: 'Ein kurzes Quiz am Ende jedes Kapitels.' },
-  ],
   legende: { fertig: 'abgeschlossen', begonnen: 'begonnen', offen: 'noch offen' },
   duBistHier: 'Du bist hier',
   editorTippsTitel: 'Tipps für die Editoren',
@@ -284,9 +285,9 @@ const en: Texte = {
   teil: 'Part',
   erledigt: 'done',
   bereiche: {
-    frontend: { titel: 'Frontend', text: 'Browser & UI' },
-    backend: { titel: 'Backend', text: 'Server & containers' },
-    tools: { titel: 'AI & tools', text: 'Claude Code & Python' },
+    frontend: { titel: 'Frontend', text: 'Everything that happens in the browser: first the language, then React, and finally your own app.' },
+    backend: { titel: 'Backend', text: 'The side nobody sees: Java, a REST API with Spring Boot, a real database and Docker.' },
+    tools: { titel: 'AI & tools', text: 'Work with AI and understand how it works - up to an agent you built yourself.' },
   },
 
   heroTitel: 'Learn to code, from JavaScript to your own AI agent',
@@ -304,17 +305,18 @@ const en: Texte = {
   kursOhneVorwissen: 'You need no knowledge from other courses.',
   kursPlayground: 'Try things freely',
   projektAbzeichen: 'Project',
+  schrittVon: (nummer, gesamt) => `Step ${nummer} of ${gesamt}`,
+  schrittWeiter: 'Next',
+  schrittZurueck: 'Back',
+  schrittQuiz: 'Quiz and summary',
+  schrittUebungen: 'More exercises',
+  ansichtSeite: 'Everything on one page',
+  ansichtSchritte: 'Step by step',
+  heroEditorAufgabe: 'This is a real editor. Put in your name and run the code.',
   jetztStarten: 'Start now',
   weiterLernen: 'Continue',
   allesGeschafft: 'You have completed all chapters!',
   kursUmfang: (kapitel, stunden) => `${kapitel} chapters, about ${stunden} hours`,
-  soLernstDu: 'How you learn here',
-  schritte: [
-    { icon: 'buch' as IconName, titel: 'Understand', text: 'Short explanations with code examples.' },
-    { icon: 'kolben' as IconName, titel: 'Try it', text: 'Edit and run code right in the browser.' },
-    { icon: 'hantel' as IconName, titel: 'Practice', text: 'Exercises with automatic tests and sample solutions.' },
-    { icon: 'kreisHaken' as IconName, titel: 'Check', text: 'A short quiz at the end of every chapter.' },
-  ],
   legende: { fertig: 'completed', begonnen: 'started', offen: 'not started' },
   duBistHier: 'You are here',
   editorTippsTitel: 'Editor tips',

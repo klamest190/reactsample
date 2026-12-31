@@ -7,13 +7,13 @@ import { TOUCH_TARGET } from './Ui'
 
 export type Area = 'courses' | 'exercises' | 'playground' | 'glossary'
 
-/** Square icon button of the header - navy in both colour schemes, so it needs no dark: classes. */
+/** Square icon button of the header. */
 const ICON_BUTTON =
-  TOUCH_TARGET + ' flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-slate-800 hover:text-white'
+  TOUCH_TARGET + ' flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
 
 /**
  * The bar every page shares: the four areas of the app, search, total progress, language, colour
- * scheme. Navy in both colour schemes. On phones the areas stand in a row of their own below the
+ * scheme. On phones the areas stand in a row of their own below the
  * bar - always visible, no menu to open; only the bar itself sticks.
  */
 export function Header({ area, completed, openSearch }: { area: Area; completed: number; openSearch: () => void }) {
@@ -34,7 +34,7 @@ export function Header({ area, completed, openSearch }: { area: Area; completed:
         href={a.href}
         aria-current={a.id === area ? 'page' : undefined}
         className={`flex items-center border-b-2 text-sm font-medium transition ${className} ${
-          a.id === area ? 'border-brand-400 text-white' : 'border-transparent text-slate-300 hover:text-white'
+          a.id === area ? 'border-brand-600 text-slate-950 dark:border-brand-400 dark:text-white' : 'border-transparent text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
         }`}
       >
         {a.label}
@@ -43,7 +43,7 @@ export function Header({ area, completed, openSearch }: { area: Area; completed:
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-900 text-white">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
         <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
           <a href="#" className="flex min-w-0 items-center gap-2.5 rounded-lg text-base font-bold tracking-tight sm:shrink-0">
             <Logo className="size-8" />
@@ -56,11 +56,11 @@ export function Header({ area, completed, openSearch }: { area: Area; completed:
 
           <button
             onClick={openSearch}
-            className="ml-auto hidden h-9 w-56 items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-300 transition hover:border-slate-500 xl:flex"
+            className="ml-auto hidden h-9 w-56 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm text-slate-600 transition hover:border-slate-500 dark:border-slate-700 dark:text-slate-300 xl:flex"
           >
             <Icon name="suche" className="size-4" />
             <span className="flex-1 text-left">{t.sucheOeffnen}</span>
-            <kbd className="font-sans text-xs text-slate-300">{t.strg} K</kbd>
+            <kbd className="font-sans text-xs">{t.strg} K</kbd>
           </button>
           <button onClick={openSearch} className={`${ICON_BUTTON} ml-auto xl:hidden`} aria-label={t.suche}>
             <Icon name="suche" className="size-4.5" />
@@ -68,9 +68,9 @@ export function Header({ area, completed, openSearch }: { area: Area; completed:
 
           <div className="hidden w-32 items-center gap-2.5 sm:flex" title={t.lernfortschritt}>
             <span className="flex-1">
-              <ProgressBar done={completed} total={alleKapitel.length} label={t.lernfortschritt} onDark />
+              <ProgressBar done={completed} total={alleKapitel.length} label={t.lernfortschritt} />
             </span>
-            <span className="text-xs text-slate-300 tabular-nums">
+            <span className="text-xs text-slate-600 tabular-nums dark:text-slate-300">
               {completed}/{alleKapitel.length}
             </span>
           </div>
@@ -83,7 +83,7 @@ export function Header({ area, completed, openSearch }: { area: Area; completed:
                 aria-pressed={sprache === s}
                 lang={s}
                 className={`relative h-8 rounded-lg px-2.5 uppercase transition pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 ${
-                  sprache === s ? 'bg-slate-700 text-white' : 'text-slate-300 hover:text-white'
+                  sprache === s ? 'bg-slate-200 text-slate-950 dark:bg-slate-700 dark:text-white' : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 {s}
@@ -97,7 +97,7 @@ export function Header({ area, completed, openSearch }: { area: Area; completed:
         </div>
       </header>
 
-      <nav aria-label={t.hauptnavigation} className="flex justify-between bg-slate-900 px-4 md:hidden">
+      <nav aria-label={t.hauptnavigation} className="flex justify-between border-b border-slate-200 bg-white px-4 md:hidden dark:border-slate-800 dark:bg-slate-950">
         {links('min-h-11')}
       </nav>
     </>

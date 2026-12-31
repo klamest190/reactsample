@@ -1,49 +1,62 @@
-import { useEffect, type RefObject } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
-/** Ein Eintrag im Inhaltsverzeichnis eines Kapitels. */
+/** One section of a chapter - an entry of the outline, and a step of the lesson. */
 export type Abschnittseintrag = { id: string; titel: string }
 
+/** Steps that are not a section of the text: quiz with summary, and the extra exercises. */
+export const STEP_CHECK = 'quiz'
+export const STEP_EXERCISES = 'uebungen'
+
 /**
- * Sammelt die Abschnitte eines Kapitels ein und meldet sie nach oben.
+ * Collects the sections of a chapter and reports them upwards.
  *
- * Warum der Umweg über das DOM? Das Kapitel ist eine fremde, per lazy() geladene
- * Komponente. Die Kapitelseite bekommt sie als <Inhalt /> und kann ihre Kinder
- * nicht lesen - React-Elemente sind von außen nicht durchsuchbar.
+ * Why through the DOM? The chapter is a component loaded with lazy(). The chapter page gets it as
+ * <Inhalt /> and cannot read its children - React elements cannot be searched from outside.
+ * Counting while rendering would be impure (StrictMode warns about exactly that). In the effect the
+ * order is settled and the DOM is the source of truth.
  *
- * Ein Zähler beim Rendern wäre die Alternative, aber das wäre eine unreine
- * Render-Funktion - genau das, wovor StrictMode warnt (siehe main.tsx).
- * Nach dem Rendern im Effekt nachzuschauen ist ehrlicher: dann steht die
- * Reihenfolge fest, und das DOM ist die Quelle der Wahrheit.
+ * Every block of the chapter gets `data-step`: its own section, or - for what follows the last
+ * section (quiz and summary) - STEP_CHECK. The chapter page shows one step at a time with it.
  *
- * Die Komponente rendert nichts. Sie steht als Geschwister INNERHALB von
- * <Suspense>, damit ihr Effekt erst läuft, wenn das Kapitel wirklich da ist.
+ * It stands INSIDE <Suspense>, so the effect runs only once the chapter is there, and renders only
+ * an inert marker to find its parent: a ref of the parent itself is not attached yet at that point.
+ * A layout effect: the page must not flash the whole chapter before it shows the first step.
  */
 export function GliederungMelden({
-  wurzel,
+  checkTitle,
   melden,
 }: {
-  wurzel: RefObject<HTMLElement | null>
+  checkTitle: string
   melden: (eintraege: Abschnittseintrag[]) => void
 }) {
-  useEffect(() => {
-    const el = wurzel.current
+  const marker = useRef<HTMLTemplateElement>(null)
+
+  useLayoutEffect(() => {
+    const el = marker.current?.parentElement
     if (!el) return
 
     const eintraege: Abschnittseintrag[] = []
-    // :scope > section = nur die direkten Abschnitte des Kapitels,
-    // nicht die <section> in eingebetteten Demos.
-    el.querySelectorAll<HTMLElement>(':scope > section').forEach((abschnitt, i) => {
-      const ueberschrift = abschnitt.querySelector(':scope > h2')
-      if (!ueberschrift) return
-      const id = abschnitt.dataset.anker || `abschnitt-${i + 1}`
-      abschnitt.id = id
-      eintraege.push({ id, titel: ueberschrift.textContent ?? '' })
+    // Direct children only - not the <section> elements inside embedded demos.
+    const blocks = [...el.children].filter((child): child is HTMLElement => child instanceof HTMLElement && child !== marker.current)
+    const isSection = (block: HTMLElement) => block.tagName === 'SECTION' && block.querySelector(':scope > h2') !== null
+    const last = blocks.findLastIndex(isSection)
+    blocks.forEach((block, i) => {
+      if (isSection(block)) {
+        const id = block.dataset.anchor || `abschnitt-${eintraege.length + 1}`
+        block.id = id
+        eintraege.push({ id, titel: block.querySelector(':scope > h2')!.textContent ?? '' })
+      } else if (last >= 0 && i > last && eintraege.at(-1)?.id !== STEP_CHECK) {
+        block.id = STEP_CHECK
+        block.classList.add('scroll-mt-24')
+        eintraege.push({ id: STEP_CHECK, titel: checkTitle })
+      }
+      block.dataset.step = eintraege.at(-1)?.id ?? 'abschnitt-1'
     })
     melden(eintraege)
 
-    // Beim Kapitelwechsel leeren, sonst zeigt das Verzeichnis kurz die alten Abschnitte.
+    // Empty it on a change of chapter, otherwise the outline shows the old sections for a moment.
     return () => melden([])
-  }, [wurzel, melden])
+  }, [checkTitle, melden])
 
-  return null
+  return <template ref={marker} />
 }

@@ -81,18 +81,18 @@ src/
     messages.ts              alle Oberflächentexte beider Sprachen (typgeprüft gleich)
     localized.ts             localized(text, language) für string | zweisprachig
   components/                App-Oberfläche
-    Icon.tsx                 alle SVG-Icons (Strichstil) + Logo + Teil-Symbol - keine Emoji in der UI
-    partStyle.ts             Icon/Kürzel je Kursteil (Kacheln neutral, keine Farbe je Kurs oder Bereich)
+    Icon.tsx                 alle SVG-Icons (Strichstil) + Logo - keine Emoji in der UI
+    CourseArt.tsx courseArtShapes.tsx   das Bild jedes Kurses (SVG, vier Töne der Akzentfarbe) - jeder neue Kurs braucht eins
     Header.tsx               Kopfzeile aller Seiten: vier Bereiche, Suche, Fortschritt, Sprache, Farbschema
-    CourseNav.tsx            Kapitel des Kurses neben der Lektion: Spalte ab lg (einklappbar), darunter Overlay
-    LessonBar.tsx            klebt unten in der Lektion: vor, zurück, Position, „Kapitel abschließen“
+    CourseNav.tsx            Einheiten, Kapitel und Schritte des Kurses neben der Lektion: Spalte ab lg (einklappbar), darunter Overlay
+    LessonBar.tsx            klebt unten in der Lektion: zurück, Schritt x von y, „Weiter“, am letzten Schritt „Kapitel abschließen“
     ProgressMark.tsx progressState.ts   das eine Zeichen für Fortschritt (offen, begonnen, fertig) + Balken
-    CodeWindow.tsx           Codefenster eines Kurses auf dem Navy-Band (Inhalte: course/snippets.ts)
     LevelBadge.tsx           Stufe einer Übung: Name + ein bis vier Balken
     scrollFocus.ts           focusableWhenScrolling: Scroll-Container per Tastatur erreichbar, solange sie scrollen
     Ui.tsx                   Bausteine der Kapiteltexte (Abschnitt, Absatz, Hinweis, Merke, Button, Karte …)
-    Search.tsx Outline.tsx ChapterLink.tsx ErrorBoundary.tsx
-  context/                   ThemeContext, ProgressContext (Kapitel, Quiz, gelöste Übungen), ChapterContext
+    Outline.tsx              erkennt die Abschnitte eines Kapitels im DOM = Gliederung und Schritte (data-step)
+    Search.tsx ChapterLink.tsx ErrorBoundary.tsx
+  context/                   ThemeContext, ProgressContext (Kapitel, Schritte, letzter Ort, Quiz, gelöste Übungen), ChapterContext
   hooks/                     useHashRoute, useLocalStorage, useActiveSection, useDebounce … (+ hooks.test.tsx)
   pages/                     HomePage (nächstes Kapitel + Kurskatalog), CoursePage (#/kurs/<teil>, auch #/projekt und
                              #/api-projekt), ChapterPage, ExercisesPage (#/uebungen), GlossaryPage, Playground
@@ -100,7 +100,7 @@ src/
     course.ts                Reihenfolge der Teile, Voraussetzungen (roter Faden, bewusst zentral), Kapitelliste
     parts/                   ein Teil pro Datei: Kapitel (id, Titel, Lernziele, Stichworte, lazy Komponente de/en);
                              types.ts: Teil, Kapitel, Lader
-    snippets.ts              Codefenster je Kurs (wenige Zeilen + Ausgabe); jeder Kurs braucht eins (integrity.test.ts)
+    units.ts                 Einheiten je Kurs (ab welchem Kapitel, Titel); integrity.test.ts prüft die Abdeckung
     glossary.ts              Glossar-Einträge
     integrity.test.ts        Kurs als Daten prüfen: IDs eindeutig, Verweise gültig, jedes Kapitel DE + EN
     js/ typescript/ react/ hooks/ practice/ java/ backend/ sql/ python/
@@ -245,21 +245,26 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
 - Tailwind-Klassen als ganze Strings (der Scanner findet keine zusammengesetzten).
 - **Design: siehe `DESIGN.md`** (Coding-Plattform: Katalog, Kurs, Lektion, Übungen, Playground). Eine Akzentfarbe
   `brand-*` (Kobalt) für Aktion, Position und Fortschritt, sonst neutrales Slate, jede Fläche mit `dark:`-Variante.
-  Navy (`slate-900/950`) in beiden Farbschemata: Kopfzeile, Band auf Start- und Kursseite, aller Code.
+  Navy (`slate-900/950`) in beiden Farbschemata nur für Code. Kurse unterscheiden sich durch ihr Bild (`CourseArt`).
   Schrift: Atkinson Hyperlegible Next (Text), JetBrains Mono (nur Code), beide über `@fontsource` ohne CDN.
 - **Code ist immer dunkel:** Codeflächen tragen die Klasse `dark`, damit greifen ihre `dark:`-Varianten auch im
   hellen Design. Vorschauen (`data-preview`) nie in so einen Bereich legen, sie folgen dem Farbschema der Seite.
+- **Kapitel laufen Schritt für Schritt** (`ChapterPage.tsx`): jeder `<Abschnitt>` ist ein Schritt, danach Quiz +
+  Zusammenfassung und die Zusatzübungen. Alles bleibt eingehängt, die anderen Schritte sind nur `hidden`. Adresse =
+  Schritt (`#/js-arrays/abschnitt-3`, `/quiz`, `/uebungen`). „Alles auf einer Seite“ (`lernpfad-schrittweise`) zeigt das
+  Kapitel am Stück - so prüft auch `e2e:pages` die Inhalte. Projektschritte und Claude-Lektionen haben keine Schritte.
+  Für Kapiteltexte heißt das: Abschnitte in sich verständlich schreiben, Überschrift = Titel eines Schritts.
 - **Fortschritt = `ProgressMark`/`ProgressBar`** in der Akzentfarbe. Grün (`emerald`) heißt nur: Code lief oder
   Test/Quiz bestanden.
 - **Touch-Ziele 44px**: kleine Knöpfe mit `TOUCH_TARGET` aus `Ui.tsx` (unsichtbarer Rand, braucht 12px Abstand),
   Listen und Chips mit `pointer-coarse:`-Abständen.
-- **Die Route kann ein Ziel in der Seite haben** (`hooks-usestate/abschnitt-3`, `js-variablen/uebung-…`): für die Navigation nur den Teil
+- **Die Route kann ein Ziel in der Seite haben** (`hooks-usestate/abschnitt-3`, `js-variablen/quiz`, `js-variablen/uebung-…`): für die Navigation nur den Teil
   vor dem `/` vergleichen.
 - Beschriftungen in Satzschreibung: keine `uppercase`-Überschriften mit Sperrung, kein `→` an Knopftexten,
   kein „·“ als Trenner (Komma, Klammer, Doppelpunkt oder Abstand zwischen zwei Elementen).
-  Kästen nur, wo sie etwas abgrenzen (Editor, Hinweis, Kurs im Katalog) - sonst Listen mit Trennlinien.
-- **Schriftgrößen der Seiten: sechs Stufen** - `text-xs` (Meta), `text-sm` (Oberfläche), `text-base` (Fließtext),
-  `text-xl` (Vorspann), `text-2xl` (Abschnitte), `text-4xl` (Seitentitel, am Handy `text-3xl`). Die Editoren haben darunter
+  Kästen nur, wo sie etwas abgrenzen (Editor, Hinweis, Einheit) - sonst Listen mit Trennlinien.
+- **Schriftgrößen der Seiten** - `text-xs` (Meta), `text-sm` (Oberfläche), `text-base` (Fließtext),
+  `text-xl` (Vorspann), `text-2xl` (Abschnitte), `text-3xl` (Titel eines Schritts), `text-4xl` (Seitentitel, am Handy `text-3xl`), `text-5xl` nur auf der Startseite. Die Editoren haben darunter
   eigene Stufen (`text-3xs`/`2xs`/`code` in `index.css`). Kapitelinhalte (Demos) sind davon ausgenommen.
 - **Eine Breite in Kapiteln:** Die Kapitelspalte ist auf die Lesebreite begrenzt (`max-w-3xl`, Spalte in
   `ChapterPage.tsx`) - Text, Editoren, Hinweise und Tabellen enden an derselben Kante. Ausnahme: die

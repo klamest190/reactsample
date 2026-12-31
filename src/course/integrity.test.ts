@@ -4,10 +4,11 @@
  */
 import { describe, expect, it } from 'vitest'
 
+import { ART } from '../components/courseArtShapes'
 import { alleKapitel, kurs, prerequisiteParts } from './course'
 import { glossar } from './glossary'
 import type { UebungsSammlung } from './exercises/types'
-import { SNIPPETS } from './snippets'
+import { UNITS, unitsOf } from './units'
 
 // claude/: the lessons of part 10 are data with both languages in one file (curriculum.test.ts checks them).
 const chapterSourcesDe = import.meta.glob<string>(['./**/*.tsx', '!./**/*.en.tsx', '!./demos/**', '!./practice/businessApp/**', '!./project/**', '!./apiProject/**', '!./claude/**'], {
@@ -110,10 +111,17 @@ describe('glossary', () => {
 })
 
 describe('course pages', () => {
-  it('every course has a code window that fits', () => {
-    expect(Object.keys(SNIPPETS).toSorted()).toEqual(kurs.map((part) => part.id).toSorted())
-    const tooBig = Object.entries(SNIPPETS).filter(([, { code }]) => code.split('\n').length > 11 || code.split('\n').some((line) => line.length > 56))
-    expect(tooBig.map(([id]) => id)).toEqual([])
+  it('every course has a picture', () => {
+    expect(Object.keys(ART).toSorted()).toEqual(kurs.map((part) => part.id).toSorted())
+  })
+
+  it('the units of a course cover its chapters in order', () => {
+    expect(Object.keys(UNITS).filter((id) => !kurs.some((part) => part.id === id))).toEqual([])
+    for (const part of kurs) {
+      const units = unitsOf(part)
+      expect(units.flatMap((unit) => unit.chapterIds), part.id).toEqual(part.kapitel.map((k) => k.id))
+      expect(units.every((unit) => unit.chapterIds.length > 0), part.id).toBe(true)
+    }
   })
 
   it('names the other courses a course builds on, in course order', () => {

@@ -7,7 +7,7 @@ import { CourseNav } from './CourseNav'
 
 const renderNav = (id: string, completed: string[] = []) =>
   renderInApp(
-    <CourseNav chapter={alleKapitel.find((k) => k.id === id)!} completed={completed} open={false} close={() => {}} collapsed={false} />,
+    <CourseNav chapter={alleKapitel.find((k) => k.id === id)!} lesson={null} finishedSteps={[]} completed={completed} open={false} close={() => {}} collapsed={false} />,
   )
 
 beforeEach(() => localStorage.clear())
@@ -32,5 +32,22 @@ describe('course navigation', () => {
     unmount()
     renderNav(alleKapitel.find((k) => k.teil.id === 'projekt')!.id)
     expect(document.querySelector('a[href="#/projekt"]')).not.toBeNull()
+  })
+
+  it('shows the steps below the open chapter, with checks in front of the finished ones', () => {
+    const steps = ['One', 'Two', 'Three'].map((titel, i) => ({ id: `abschnitt-${i + 1}`, titel }))
+    renderInApp(
+      <CourseNav
+        chapter={alleKapitel.find((k) => k.id === 'js-arrays')!}
+        lesson={{ chapter: 'js-arrays', steps, current: 'abschnitt-2' }}
+        finishedSteps={['abschnitt-1']}
+        completed={[]}
+        open={false}
+        close={() => {}}
+        collapsed={false}
+      />,
+    )
+    expect(screen.getByRole('link', { name: /^One/ })).toHaveAttribute('href', '#/js-arrays/abschnitt-1')
+    expect(screen.getByRole('link', { current: 'step' })).toHaveTextContent('Two')
   })
 })

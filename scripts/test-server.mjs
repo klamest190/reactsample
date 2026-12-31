@@ -34,7 +34,8 @@ export async function startServer({ production = false, pages = ['index.html'], 
     await server.listen()
     return { url: server.resolvedUrls.local[0], close: () => server.close() }
   }
-  const outDir = path.join(root, 'node_modules', '.test-build')
+  // One folder per set of pages: e2e:content and e2e:pages can run at the same time.
+  const outDir = path.join(root, 'node_modules', '.test-build', pages.map((page) => page.replace(/\.html$/, '')).join('-'))
   const input = Object.fromEntries(pages.map((page) => [page.replace(/\.html$/, ''), path.join(root, page)]))
   await build({ root, logLevel: 'error', build: { outDir, emptyOutDir: true, rolldownOptions: { input }, chunkSizeWarningLimit: 50_000 } })
   const server = await preview({ root, logLevel: 'warn', build: { outDir }, preview: { port: 5198, strictPort: false } })

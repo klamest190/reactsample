@@ -12,8 +12,8 @@ Mode: Operate (catalogue, exercises, playground) and Read (lesson, glossary). Au
 ## Direction contract
 
 - **THESIS:** A coding platform played straight: catalogue, course, lesson, exercise list, playground. It refuses the invented route map as navigation; every screen answers "what do I do next" with one button.
-- **OWN-WORLD:** Navy bar and navy code on white pages in both schemes; one cobalt accent for action, position and progress; neutral course tiles; Atkinson Hyperlegible for text, JetBrains Mono for code only.
-- **STORY:** The learner sees the next lesson, opens it, reads, runs code, completes it, and watches the course fill up.
-- **FIRST VIEWPORT:** A full-width navy band: left the next lesson as the page title with one cobalt button and the course progress, right a code window with real course code and its output; the first track of courses starts below the fold line.
+- **OWN-WORLD:** White paper and one cobalt accent, dark code in both schemes; a flat geometric picture per course, all from one kit; Atkinson Hyperlegible for text, JetBrains Mono for code only.
+- **STORY:** The learner returns to the exact step they left, does one thing per page, moves on with one button, and watches chapter and course fill up.
+- **FIRST VIEWPORT:** New: a large headline beside a real editor that runs. Returning: "Continue with …" and the step, beside the picture of the course. Below: areas as paths, courses as rows with their pictures - no card grid.
 - **FORM:** Category standard, seed: none (pinned): "baue die ganze app so auf wie bekannte coding plattformen schönes design und übersichtlich"
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

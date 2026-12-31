@@ -124,8 +124,9 @@ export function EditorWorkspace({
             ))}
           </div>
 
-          {/* Every tab stays in the DOM - only the active one is visible (see above). */}
-          <div ref={focusableWhenScrolling} className="min-h-0 flex-1 overflow-y-auto">
+          {/* Every tab stays in the DOM - only the active one is visible (see above). Its last block fills
+              the panel, so that a short console does not end in the middle of it. */}
+          <div ref={focusableWhenScrolling} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             {areas.map((area) => (
               <div
                 key={area.id}
@@ -133,6 +134,7 @@ export function EditorWorkspace({
                 id={`area-${storageId}-${area.id}`}
                 aria-labelledby={`tab-${storageId}-${area.id}`}
                 hidden={area.id !== active}
+                className="flex shrink-0 grow flex-col *:shrink-0 *:last:grow"
               >
                 {area.content}
               </div>

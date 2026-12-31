@@ -57,6 +57,7 @@ export function EditorFrame({
   children,
 }: {
   editorRef?: Ref<EditorControl>
+  /** Replaces "Try it yourself" where the editor stands on its own (start page, playground) - as h2. */
   heading?: string
   maxLines?: number
   kind: Kind
@@ -211,12 +212,13 @@ export function EditorFrame({
     control: editorRef,
     maxLines,
   }
+  const Title = heading ? 'h2' : 'h3'
   return (
     // overflow-clip, not hidden: hidden would become the scroll container of the sticky code.
     // data-running: lets the page test (scripts/e2e-pages.mjs) wait for running editors.
     <div data-running={running || undefined} className="overflow-clip rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
-        <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+        <Title className="flex min-w-0 items-center gap-2 text-sm font-semibold">
           <Icon
             name={heading ? 'spielwiese' : isExercise ? 'hantel' : 'kolben'}
             className="size-4 text-brand-600 dark:text-brand-400"
@@ -225,7 +227,7 @@ export function EditorFrame({
             {heading ?? (isExercise ? t.uebung : t.probierSelbst)}
             {title && <span className="font-normal text-slate-500 dark:text-slate-400">: {title}</span>}
           </span>
-        </h3>
+        </Title>
         <span className="font-mono text-2xs font-semibold text-slate-600 dark:text-slate-400">
           {KINDS[kind].text}
         </span>

@@ -11,7 +11,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
  * Kapitel oder die Sprache wechselt. Alles, was dabei überleben soll, muss
  * ÜBER diesem key liegen - der Provider hängt deshalb in main.tsx.
  *
- * Gespeichert wird in drei getrennten Schlüsseln, damit jeder für sich lesbar
+ * Gespeichert wird in getrennten Schlüsseln, damit jeder für sich lesbar
  * und löschbar bleibt.
  */
 
@@ -25,7 +25,19 @@ export type QuizStand = {
   answers: (number | null)[]
 }
 
+/** Where the learner was last - the start page leads back to exactly this step. */
+export type LastPlace = {
+  chapter: string
+  /** Only in chapters shown step by step: id, position (from 1) and number of steps. */
+  step?: { id: string; position: number; total: number }
+}
+
 type FortschrittWert = {
+  /** Finished steps per chapter (ids as in the URL). A completed chapter counts as a whole. */
+  schritte: Record<string, string[]>
+  schrittErledigt: (kapitelId: string, schritt: string) => void
+  zuletzt: LastPlace | null
+  zuletztSetzen: (ort: LastPlace) => void
   erledigt: string[]
   quiz: Record<string, QuizStand>
   uebungen: string[]
@@ -41,6 +53,9 @@ export function FortschrittProvider({ children }: { children: ReactNode }) {
   const [erledigt, setErledigt] = useLocalStorage<string[]>('lernpfad-erledigt', [])
   const [quiz, setQuiz] = useLocalStorage<Record<string, QuizStand>>('lernpfad-quiz', {})
   const [uebungen, setUebungen] = useLocalStorage<string[]>('lernpfad-uebungen', [])
+
+  const [schritte, setSchritte] = useLocalStorage<Record<string, string[]>>('lernpfad-schritte', {})
+  const [zuletzt, zuletztSetzen] = useLocalStorage<LastPlace | null>('lernpfad-zuletzt', null)
 
   // Alle Setter mit useCallback: sie landen in Effekt-Abhängigkeiten
   // (siehe Testergebnisse in TryIt.tsx) und dürfen sich nicht bei jedem Render ändern.
@@ -65,17 +80,26 @@ export function FortschrittProvider({ children }: { children: ReactNode }) {
     [setUebungen],
   )
 
+  const schrittErledigt = useCallback(
+    (kapitelId: string, schritt: string) => {
+      setSchritte((alt) => ({ ...alt, [kapitelId]: [...new Set([...(alt[kapitelId] ?? []), schritt])] }))
+    },
+    [setSchritte],
+  )
+
   const allesZuruecksetzen = useCallback(() => {
+    setSchritte({})
+    zuletztSetzen(null)
     setErledigt([])
     setQuiz({})
     setUebungen([])
     // Der selbst geschriebene Code (tryit:*) bleibt absichtlich stehen -
     // das ist die Arbeit der Lernenden, nicht ihr Fortschritt.
-  }, [setErledigt, setQuiz, setUebungen])
+  }, [setErledigt, setQuiz, setUebungen, setSchritte, zuletztSetzen])
 
   const wert = useMemo(
-    () => ({ erledigt, quiz, uebungen, kapitelSetzen, quizSetzen, uebungGeloest, allesZuruecksetzen }),
-    [erledigt, quiz, uebungen, kapitelSetzen, quizSetzen, uebungGeloest, allesZuruecksetzen],
+    () => ({ schritte, schrittErledigt, zuletzt, zuletztSetzen, erledigt, quiz, uebungen, kapitelSetzen, quizSetzen, uebungGeloest, allesZuruecksetzen }),
+    [schritte, schrittErledigt, zuletzt, zuletztSetzen, erledigt, quiz, uebungen, kapitelSetzen, quizSetzen, uebungGeloest, allesZuruecksetzen],
   )
 
   return <FortschrittContext value={wert}>{children}</FortschrittContext>

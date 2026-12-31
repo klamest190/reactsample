@@ -29,7 +29,8 @@ export function ExercisesSection({ chapterId, target }: { chapterId: string; tar
   return (
     <section className="space-y-3" aria-labelledby="uebungen-titel">
       <div>
-        <h2 id="uebungen-titel" className="flex flex-wrap items-baseline justify-between gap-2 text-2xl font-bold tracking-tight">
+        {/* Target of the focus when the exercises are a step of their own (ChapterPage.tsx). */}
+        <h2 id="uebungen-titel" tabIndex={-1} data-step-title="uebungen" className="flex outline-none flex-wrap items-baseline justify-between gap-2 text-2xl font-bold tracking-tight">
           {t.uebungenTitel}
           <span className="text-sm font-normal text-slate-500 tabular-nums dark:text-slate-400">
             {t.uebungenGeloest(solved, list.length)}

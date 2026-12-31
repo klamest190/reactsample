@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useState } from 'react'
-import { CourseNav } from './components/CourseNav'
+import { CourseNav, type LessonSteps } from './components/CourseNav'
 import { Header, type Area } from './components/Header'
 import { Icon } from './components/Icon'
 import { LessonBar } from './components/LessonBar'
@@ -41,10 +41,13 @@ export default function App() {
   const { sprache } = useSprache()
   const t = useTexte()
   const [route, navigieren] = useHashRoute()
-  const { erledigt, kapitelSetzen } = useFortschritt()
+  const { erledigt, kapitelSetzen, schritte, schrittErledigt } = useFortschritt()
   // The course content next to a lesson: a column that can be collapsed (remembered), on small
   // screens an overlay. The overlay remembers its route - so it closes on any change of page.
   const [navOpen, setNavOpen] = useLocalStorage('lernpfad-kursinhalt-offen', true)
+  // Chapters step by step (default) or as one long page. The open chapter reports its steps.
+  const [stepView, setStepView] = useLocalStorage('lernpfad-schrittweise', true)
+  const [reported, setReported] = useState<LessonSteps | null>(null)
   const [overlayAtRoute, setOverlayAtRoute] = useState<string | null>(null)
   const overlayOpen = overlayAtRoute === route
   // Die Suche merkt sich, auf welcher Seite sie geöffnet wurde. Wechselt die Seite
@@ -58,6 +61,8 @@ export default function App() {
   // "glossar/closure" or "kurs/react". No chapter id contains a "/".
   const [seite, unterseite] = route.split('/')
   const kapitel = alleKapitel.find((k) => k.id === seite)
+  const lesson = kapitel && reported?.chapter === kapitel.id ? reported : null
+  const finishedSteps = (kapitel && schritte[kapitel.id]) ?? []
   const course = kurs.find((part) => part.id === (isProjectPart(seite) ? seite : seite === 'kurs' ? unterseite : undefined))
   const area: Area =
     seite === 'uebungen' ? 'exercises' : seite === 'playground' ? 'playground' : seite === 'glossar' ? 'glossary' : 'courses'
@@ -124,6 +129,8 @@ export default function App() {
         {kapitel && (
           <CourseNav
             chapter={kapitel}
+            lesson={lesson}
+            finishedSteps={finishedSteps}
             completed={erledigt}
             open={overlayOpen}
             close={() => setOverlayAtRoute(null)}
@@ -138,29 +145,40 @@ export default function App() {
         >
           {kapitel ? (
             <>
-              <div className="flex-1 px-4 pt-4 pb-12 sm:px-6 lg:px-8">
-                <div className="mb-6 flex flex-wrap items-center gap-x-3 text-sm">
-                  <button onClick={() => setOverlayAtRoute(route)} aria-expanded={overlayOpen} aria-controls="kursinhalt" className={`flex lg:hidden ${navButton}`}>
-                    <Icon name="liste" className="size-4" />
-                    {t.kursinhalt}
-                  </button>
+              <div className="flex min-h-12 items-center gap-x-4 border-b border-slate-200 px-4 text-sm sm:px-6 lg:px-8 dark:border-slate-800">
+                <button onClick={() => setOverlayAtRoute(route)} aria-expanded={overlayOpen} aria-controls="kursinhalt" className={`flex lg:hidden ${navButton}`}>
+                  <Icon name="liste" className="size-4" />
+                  {t.kursinhalt}
+                </button>
+                <button
+                  onClick={() => setNavOpen(!navOpen)}
+                  aria-expanded={navOpen}
+                  aria-controls="kursinhalt"
+                  title={navOpen ? t.navEinklappen : t.navAusklappen}
+                  className={`hidden lg:flex ${navButton}`}
+                >
+                  <Icon name="liste" className="size-4" />
+                  {t.kursinhalt}
+                </button>
+                <a
+                  href={courseHref(kapitel.teil.id)}
+                  className="shrink-0 text-slate-600 hover:text-brand-700 hover:underline max-md:hidden dark:text-slate-400 dark:hover:text-brand-300"
+                >
+                  {kapitel.teil.kurztitel[sprache]}
+                </a>
+                <span className="min-w-0 truncate font-medium">
+                  {kapitel.nummer} {kapitel.titel[sprache]}
+                </span>
+                {(lesson || !stepView) && !isProjectPart(kapitel.teil.id) && !kapitel.teil.id.startsWith('claude') && (
                   <button
-                    onClick={() => setNavOpen(!navOpen)}
-                    aria-expanded={navOpen}
-                    aria-controls="kursinhalt"
-                    title={navOpen ? t.navEinklappen : t.navAusklappen}
-                    className={`hidden lg:flex ${navButton}`}
+                    onClick={() => setStepView(!stepView)}
+                    className="ml-auto min-h-9 shrink-0 rounded text-slate-600 underline-offset-2 hover:text-brand-700 hover:underline max-sm:hidden pointer-coarse:min-h-11 dark:text-slate-400 dark:hover:text-brand-300"
                   >
-                    <Icon name="liste" className="size-4" />
-                    {t.kursinhalt}
+                    {stepView ? t.ansichtSeite : t.ansichtSchritte}
                   </button>
-                  <a
-                    href={courseHref(kapitel.teil.id)}
-                    className="text-slate-600 hover:text-brand-700 hover:underline max-sm:hidden dark:text-slate-400 dark:hover:text-brand-300"
-                  >
-                    {t.teil} {kapitel.teil.nummer}: {kapitel.teil.titel[sprache]}
-                  </a>
-                </div>
+                )}
+              </div>
+              <div className="flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-8 lg:pt-10">
                 <Suspense fallback={<Platzhalter label={kapitel.titel[sprache]} />}>
                   <KapitelSeite
                     // key: frischer State (Quiz, Demos) bei jedem Kapitel- und Sprachwechsel.
@@ -170,11 +188,16 @@ export default function App() {
                     kapitel={kapitel}
                     abschnittZiel={abschnittZiel}
                     istErledigt={erledigt.includes(kapitel.id)}
+                    stepView={stepView}
+                    reportSteps={setReported}
                   />
                 </Suspense>
               </div>
               <LessonBar
                 chapter={kapitel}
+                lesson={lesson}
+                finishedSteps={finishedSteps}
+                finishStep={(step) => schrittErledigt(kapitel.id, step)}
                 isDone={erledigt.includes(kapitel.id)}
                 setDone={(value) => kapitelSetzen(kapitel.id, value)}
                 navigate={navigieren}

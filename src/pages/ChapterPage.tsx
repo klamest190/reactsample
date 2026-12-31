@@ -1,6 +1,7 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { LessonSteps } from '../components/CourseNav'
 import { ErrorBoundary } from '../components/ErrorBoundary'
-import { GliederungMelden, type Abschnittseintrag } from '../components/Outline'
+import { GliederungMelden, STEP_CHECK, STEP_EXERCISES, type Abschnittseintrag } from '../components/Outline'
 import { Icon } from '../components/Icon'
 import { focusableWhenScrolling } from '../components/scrollFocus'
 import { Aufklapppfeil, KARTE, Platzhalter } from '../components/Ui'
@@ -10,11 +11,19 @@ import { useAktiverAbschnitt } from '../hooks/useActiveSection'
 import { KapitelIdProvider } from '../context/ChapterContext'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
 import { aufbauendAuf, isProjectPart, type KapitelMitTeil } from '../course/course'
+import { uebungenFuer } from '../course/exercises'
 import { ExercisesSection } from '../learning/Exercises'
 
 /**
  * The frame of every chapter, always in the same order:
  *   head (number, title, duration) -> learning goals -> content -> exercises -> where it leads
+ *
+ * Step by step (the default) only one section stands on the page at a time, followed by the quiz
+ * with the summary and the exercises as steps of their own. Everything stays mounted and only the
+ * other steps are hidden: a half-written exercise or a running preview survives going back. The
+ * step is part of the address (#/js-arrays/abschnitt-3), so the back button works as expected.
+ * Project steps and Claude lessons have their own layout and always stand on one page.
+ *
  * The chapter itself only brings the content. Navigation and "complete chapter" are not part of
  * the page: they stand in CourseNav and LessonBar (App.tsx) and stay in view.
  */
@@ -22,19 +31,63 @@ export function KapitelSeite({
   kapitel,
   abschnittZiel,
   istErledigt,
+  stepView,
+  reportSteps,
 }: {
   kapitel: KapitelMitTeil
   /** A section ("abschnitt-3") or an exercise ("uebung-…") of this chapter. */
   abschnittZiel?: string
   istErledigt: boolean
+  /** The learner's choice: one step at a time (true) or the whole chapter on one page. */
+  stepView: boolean
+  /** Tells the frame (course content, lesson bar) which steps there are. null: one page. */
+  reportSteps: (lesson: LessonSteps | null) => void
 }) {
   const { sprache } = useSprache()
   const t = useTexte()
-  const { quiz } = useFortschritt()
+  const { quiz, zuletztSetzen } = useFortschritt()
   // Die Abschnitte kennt erst das gerenderte Kapitel - siehe Outline.tsx.
   const inhaltRef = useRef<HTMLDivElement>(null)
   const [gliederung, setGliederung] = useState<Abschnittseintrag[]>([])
   const aktiverAbschnitt = useAktiverAbschnitt(gliederung)
+
+  const splitView = kapitel.teil.id.startsWith('claude')
+  // The exercises load on their own - they are a step only if this chapter has any. null: not known yet.
+  const [hasExercises, setHasExercises] = useState<boolean | null>(null)
+  useEffect(() => {
+    let active = true
+    void uebungenFuer(kapitel.id).then((list) => active && setHasExercises(list.length > 0))
+    return () => {
+      active = false
+    }
+  }, [kapitel.id])
+
+  const stepped = stepView && !splitView && !isProjectPart(kapitel.teil.id) && gliederung.length > 2
+  const wanted = abschnittZiel?.startsWith('uebung-') ? STEP_EXERCISES : abschnittZiel
+  const known = (wanted === STEP_EXERCISES && hasExercises !== false) || gliederung.some((s) => s.id === wanted)
+  const current = stepped ? (known ? wanted! : gliederung[0].id) : undefined
+  const isFirst = !current || current === gliederung[0].id
+
+  // Hide the other steps. The blocks belong to the chapter component, so this happens on the DOM
+  // (Outline.tsx has marked them) - before the browser paints.
+  useLayoutEffect(() => {
+    for (const block of inhaltRef.current?.children ?? []) {
+      if (block instanceof HTMLElement) block.hidden = current !== undefined && block.dataset.step !== current
+    }
+  }, [gliederung, current])
+
+  useEffect(() => {
+    if (!current) {
+      reportSteps(null)
+      zuletztSetzen({ chapter: kapitel.id })
+      return
+    }
+    // Opened directly at the exercises: wait until they are known, or the bar would say "step 0".
+    if (current === STEP_EXERCISES && !hasExercises) return
+    const steps = hasExercises ? [...gliederung, { id: STEP_EXERCISES, titel: t.schrittUebungen }] : gliederung
+    reportSteps({ chapter: kapitel.id, steps, current })
+    zuletztSetzen({ chapter: kapitel.id, step: { id: current, position: steps.findIndex((s) => s.id === current) + 1, total: steps.length } })
+  }, [kapitel.id, gliederung, current, hasExercises, t, reportSteps, zuletztSetzen])
 
   // Sprung zu einem Abschnitt (#/kapitel-id/abschnitt-3).
   // `gliederung` muss in den Abhängigkeiten stehen: beim Kaltstart trifft das
@@ -42,11 +95,19 @@ export function KapitelSeite({
   // The same holds for an exercise as target: its card carries the id (Exercises.tsx).
   useEffect(() => {
     if (!abschnittZiel || gliederung.length === 0) return
+    // A step starts at the top of the page. Exercises scroll to their own card.
+    if (stepped && !abschnittZiel.startsWith('uebung-')) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      // Quiz and exercises carry their title outside of the chapter's own blocks.
+      const title = document.querySelector<HTMLElement>(`#${CSS.escape(abschnittZiel)} > h2, [data-step-title="${CSS.escape(abschnittZiel)}"]`)
+      title?.focus({ preventScroll: true })
+      return
+    }
     const el = document.getElementById(abschnittZiel)
     // Instant: the editors above grow while they run, and a smooth scroll would aim at the old place.
     el?.scrollIntoView({ block: 'start', behavior: 'instant' })
     el?.querySelector<HTMLElement>(':scope > h2')?.focus({ preventScroll: true })
-  }, [abschnittZiel, gliederung])
+  }, [abschnittZiel, gliederung, stepped])
 
   // Der gespeicherte Quizstand - hier ohne Fragenzahl zur Hand, deshalb
   // reicht die eingebaute Prüfung aus dem Stand selbst.
@@ -59,16 +120,17 @@ export function KapitelSeite({
   const weiterfuehrend = nachfolger.filter((k) => !isProjectPart(k.teil.id))
 
   // Erst ab drei Abschnitten lohnt ein Verzeichnis - darunter sieht man ohnehin alles.
-  const mitGliederung = gliederung.length > 2
+  const mitGliederung = !stepped && gliederung.length > 2
   // The outline moves into a column on the right from xl. The Claude lessons need the width for
   // their terminal (split view from xl), so for them the column only comes at 2xl. Whole class
   // strings for the scanner. Everything else shares one width: text, editors, hints and demos end
   // on the same edge (max-w-3xl). With room to spare (wide:) the column takes all of it: editors
   // put their output next to the code, the text keeps its reading width.
-  const splitView = kapitel.teil.id.startsWith('claude')
-  const raster = splitView
-    ? '2xl:grid 2xl:grid-cols-[minmax(0,1fr)_14rem] 2xl:gap-12'
-    : 'max-w-3xl xl:grid xl:max-w-[65rem] xl:grid-cols-[minmax(0,48rem)_14rem] xl:gap-12 wide:max-w-none wide:grid-cols-[minmax(0,1fr)_14rem]'
+  const raster = stepped
+    ? 'mx-auto max-w-3xl wide:max-w-6xl'
+    : splitView
+      ? '2xl:grid 2xl:grid-cols-[minmax(0,1fr)_14rem] 2xl:gap-12'
+      : 'max-w-3xl xl:grid xl:max-w-[65rem] xl:grid-cols-[minmax(0,48rem)_14rem] xl:gap-12 wide:max-w-none wide:grid-cols-[minmax(0,1fr)_14rem]'
   const ohneRand = splitView ? '2xl:hidden' : 'xl:hidden'
   const mitRand = splitView ? 'hidden 2xl:block' : 'hidden xl:block'
 
@@ -76,7 +138,14 @@ export function KapitelSeite({
     <KapitelIdProvider id={kapitel.id}>
       <div className={raster}>
         <article className="min-w-0 space-y-12">
-          <div className="space-y-6">
+          {/* The head of the chapter belongs to its first step. Later steps keep the title for screen
+              readers - visibly it stands in the row above (App.tsx). */}
+          {!isFirst && (
+            <h1 className="sr-only">
+              {kapitel.nummer} {kapitel.titel[sprache]}
+            </h1>
+          )}
+          <div className="space-y-6" hidden={!isFirst}>
             <header className="space-y-4">
               <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                 <span className="mr-3 text-slate-500 tabular-nums dark:text-slate-400">{kapitel.nummer}</span>
@@ -147,21 +216,30 @@ export function KapitelSeite({
           <ErrorBoundary>
             {/* Kapitel werden per lazy() nachgeladen - solange zeigt Suspense den Platzhalter. */}
             <Suspense fallback={<Platzhalter label={t.kapitelLaedt} />}>
-              <div ref={inhaltRef} className="space-y-12">
+              {/* The quiz brings only an h3 - as a page of its own it needs a title. */}
+              {current === STEP_CHECK && (
+                <h2 tabIndex={-1} data-step-title={STEP_CHECK} className="mb-6 text-3xl font-bold tracking-tight outline-none">
+                  {t.schrittQuiz}
+                </h2>
+              )}
+              {/* From the second step on, the section title is the title of the page. */}
+              <div ref={inhaltRef} hidden={current === STEP_EXERCISES} className={`space-y-12 ${isFirst ? '' : '[&>section>h2]:text-3xl'}`}>
                 <Inhalt />
-                <GliederungMelden wurzel={inhaltRef} melden={setGliederung} />
+                <GliederungMelden checkTitle={t.schrittQuiz} melden={setGliederung} />
               </div>
             </Suspense>
           </ErrorBoundary>
 
-          <ErrorBoundary>
-            {/* Übungen laden unabhängig vom Kapitel - ohne eigenen Platzhalter, sie stehen ja ganz unten. */}
-            <Suspense fallback={<Platzhalter label={t.kapitelLaedt} bloecke={1} />}>
-              <ExercisesSection chapterId={kapitel.id} target={abschnittZiel} />
-            </Suspense>
-          </ErrorBoundary>
+          <div hidden={current !== undefined && current !== STEP_EXERCISES} className={current ? '[&_h2]:text-3xl' : ''}>
+            <ErrorBoundary>
+              {/* Übungen laden unabhängig vom Kapitel - ohne eigenen Platzhalter, sie stehen ja ganz unten. */}
+              <Suspense fallback={<Platzhalter label={t.kapitelLaedt} bloecke={1} />}>
+                <ExercisesSection chapterId={kapitel.id} target={abschnittZiel} />
+              </Suspense>
+            </ErrorBoundary>
+          </div>
 
-          {(nachfolger.length > 0 || kapitel.teil.playground !== false || quizStand) && (
+          {(!current || current === (hasExercises ? STEP_EXERCISES : gliederung.at(-1)?.id)) && (nachfolger.length > 0 || kapitel.teil.playground !== false || quizStand) && (
             <footer className="space-y-4 border-t border-slate-200 pt-6 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400">
               {quizStand && (
                 <p className="flex items-center gap-2">

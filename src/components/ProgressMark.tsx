@@ -29,8 +29,8 @@ export function ProgressMark({ state, current = false }: { state: ProgressState;
   )
 }
 
-/** Progress of a course as a bar. `onDark`: on the navy band, whatever the colour scheme. */
-export function ProgressBar({ done, total, label, onDark = false }: { done: number; total: number; label: string; onDark?: boolean }) {
+/** Progress of a course as a bar. */
+export function ProgressBar({ done, total, label }: { done: number; total: number; label: string }) {
   return (
     <span
       role="progressbar"
@@ -38,10 +38,10 @@ export function ProgressBar({ done, total, label, onDark = false }: { done: numb
       aria-valuenow={done}
       aria-valuemin={0}
       aria-valuemax={total}
-      className={`block h-1.5 overflow-hidden rounded-full ${onDark ? 'bg-slate-700' : 'bg-slate-200 dark:bg-slate-700'}`}
+      className="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
     >
       <span
-        className={`block h-full rounded-full transition-[width] duration-300 ${onDark ? 'bg-brand-400' : 'bg-brand-600 dark:bg-brand-400'}`}
+        className="block h-full rounded-full bg-brand-600 transition-[width] duration-300 dark:bg-brand-400"
         style={{ width: `${total ? (done / total) * 100 : 0}%` }}
       />
     </span>

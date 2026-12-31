@@ -62,20 +62,24 @@ const server = await startServer({ production: true })
 const browser = await launchBrowser()
 const started = Date.now()
 
-/** A fresh browser context per page: own storage, fixed language and color scheme. */
-async function openPage(route, { language, theme, width }) {
+/**
+ * A fresh browser context per page: own storage, fixed language and color scheme. `onePage` shows
+ * chapters on one page instead of step by step - so the checks of parts 1 and 2 see all of it.
+ */
+async function openPage(route, { language, theme, width, onePage = false }) {
   const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.addInitScript(
-    ([language, theme]) => {
+    ([language, theme, onePage]) => {
       // Also runs in the sandboxed iframes of the JS editors, where storage is off-limits.
       try {
         localStorage.setItem('sprache', JSON.stringify(language))
         localStorage.setItem('theme', theme)
+        if (onePage) localStorage.setItem('lernpfad-schrittweise', 'false')
       } catch {
         // sandboxed frame
       }
     },
-    [language, theme],
+    [language, theme, onePage],
   )
   const page = await context.newPage()
   const errors = []
@@ -143,7 +147,7 @@ async function forEveryPage(name, check) {
 // --- 1. Every page: errors, exercises, accessibility ----------------------------------------
 console.log(`\n1. ${routes.length} Seiten: Fehler, Musterlösungen, Barrierefreiheit (${PARALLEL} parallel)`)
 await forEveryPage('Desktop', async (route, report) => {
-  const { page, errors, close } = await openPage(route, { language: 'de', theme: 'light', width: 1300 })
+  const { page, errors, close } = await openPage(route, { language: 'de', theme: 'light', width: 1300, onePage: true })
   try {
     await checkDesktop(page, errors, report)
   } finally {
@@ -190,7 +194,7 @@ async function checkDesktop(page, errors, report) {
 // --- 2. Phone, English, dark -----------------------------------------------------------------
 console.log(`\n2. ${routes.length} Seiten als Handy, Englisch, dunkel`)
 await forEveryPage('Handy', async (route, report) => {
-  const { page, errors, close } = await openPage(route, { language: 'en', theme: 'dark', width: 390 })
+  const { page, errors, close } = await openPage(route, { language: 'en', theme: 'dark', width: 390, onePage: true })
   try {
     const width = await page.evaluate(() => document.documentElement.scrollWidth)
     if (width > 391) report(`Handy: Seite ist ${width} px breit (Bildschirm 390 px)`)
@@ -267,12 +271,42 @@ if (!filter) {
   })
 
   await check('Kapitel abschließen zählt im Fortschritt', async () => {
-    const { page, close } = await openPage('js-variablen', { language: 'de', theme: 'light', width: 1300 })
+    const { page, close } = await openPage('js-variablen', { language: 'de', theme: 'light', width: 1300, onePage: true })
     await page.click('button:has-text("Kapitel abschließen")')
     await page.waitForTimeout(500)
     const header = await page.textContent('header')
     // The counter follows other header text without a space - no \b before the number.
     expect(/(^|\D)1\/\d+/.test(header), `Fortschritt: ${header.match(/\d+\/\d+/)?.[0]}`)
+    await close()
+  })
+
+  await check('Schritt für Schritt durch ein Kapitel', async () => {
+    const { page, errors, close } = await openPage('js-variablen', { language: 'de', theme: 'light', width: 1300 })
+    const bar = page.getByRole('navigation', { name: 'Kapitel blättern' })
+    const visibleSections = () => page.evaluate(() => [...document.querySelectorAll('main article h2')].filter((h) => h.offsetParent !== null).map((h) => h.textContent))
+    const total = Number(await bar.getByRole('progressbar').getAttribute('aria-valuemax'))
+    expect(total > 4, `nur ${total} Schritte`)
+    for (let step = 1; step < total; step++) {
+      for (const v of await axe(page, { rules: Object.fromEntries(PAGE_RULES.map((r) => [r, { enabled: r === 'heading-order' }])) })) throw new Error(`Schritt ${step}, axe: ${v}`)
+      // The first step also shows the learning goals.
+      const titles = (await visibleSections()).filter((title) => title !== 'Das lernst du in diesem Kapitel')
+      expect(titles.length === 1, `Schritt ${step} zeigt ${titles.join(' | ')}`)
+      await bar.getByRole('link', { name: 'Weiter', exact: true }).click()
+      await page.waitForFunction((next) => document.querySelector('nav [role="progressbar"][aria-valuemin="1"]')?.getAttribute('aria-valuenow') === String(next), step + 1)
+      expect(await page.evaluate(() => document.activeElement?.tagName === 'H2'), `Schritt ${step + 1}: Fokus steht nicht auf der Überschrift`)
+    }
+    await page.goBack()
+    expect((await bar.textContent()).includes(`Schritt ${total - 1} von ${total}`), 'Zurück-Taste führt nicht zum vorigen Schritt')
+    // The start page leads back to exactly this step.
+    const step = await page.evaluate(() => location.hash)
+    await page.goto(server.url + '#/')
+    const resume = await page.getByRole('link', { name: 'Weiter lernen' }).getAttribute('href')
+    expect(resume === step, `Weiter lernen führt zu ${resume} statt ${step}`)
+    await page.goto(server.url + step)
+    await bar.getByRole('link', { name: 'Weiter', exact: true }).click()
+    await bar.getByRole('button', { name: /Kapitel abschließen/ }).click()
+    await page.waitForFunction(() => location.hash === '#/js-kontrollfluss')
+    expect(errors.length === 0, `Seitenfehler: ${errors[0]}`)
     await close()
   })
 

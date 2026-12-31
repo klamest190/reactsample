@@ -24,9 +24,6 @@ export const KARTE =
 /** Width and side margins of every page that is not a lesson. */
 export const PAGE = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8'
 
-/** The navy band at the top of the start page and the course pages - navy in both colour schemes. */
-export const BAND = 'bg-slate-900 text-white'
-
 /** Fokusring für Elemente, die den Standardring aus index.css überschreiben müssen. */
 export const FOKUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
@@ -221,7 +218,7 @@ export function Merke({ punkte }: { punkte: ReactNode[] }) {
  * `ButtonHTMLAttributes<HTMLButtonElement>` liefert die Typen dafür,
  * Rest-Spread `{...rest}` gibt sie ans DOM-Element weiter.
  */
-type Variante = 'primaer' | 'sekundaer' | 'dunkel' | 'gefahr'
+type Variante = 'primaer' | 'sekundaer' | 'gefahr'
 type Groesse = 'normal' | 'gross'
 
 /** Klassen für Button und ButtonLink - beide sehen gleich aus, nur das Element unterscheidet sich. */
@@ -239,8 +236,6 @@ function knopfKlassen(variante: Variante, groesse: Groesse, className: string) {
     primaer: 'bg-brand-600 text-white hover:bg-brand-700',
     sekundaer:
       'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
-    // Second button on the navy band.
-    dunkel: 'border border-slate-600 text-white hover:border-slate-400 hover:bg-slate-800',
     gefahr: 'bg-rose-600 text-white hover:bg-rose-700',
   }
 
