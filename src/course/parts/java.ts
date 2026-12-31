@@ -7,8 +7,8 @@ export const javaTeil: Teil = {
   kurztitel: { de: 'Java', en: 'Java' },
   bereich: 'backend',
   beschreibung: {
-    de: 'Die zweite Welt: eine streng typisierte, objektorientierte Sprache. Java läuft hier in einer eigenen Laufzeit (src/java/) - unabhängig von allem JavaScript und React.',
-    en: 'The second world: a strictly typed, object-oriented language. Java runs here in its own runtime (src/java/) - independent of all JavaScript and React.',
+    de: 'Die zweite Welt: eine streng typisierte, objektorientierte Sprache. Java läuft hier in einer eigenen Laufzeit direkt im Browser, unabhängig von JavaScript und React.',
+    en: 'The second world: a strictly typed, object-oriented language. Java runs here in its own runtime right in the browser, independent of JavaScript and React.',
   },
   kapitel: [
     {

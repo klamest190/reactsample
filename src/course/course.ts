@@ -10,7 +10,10 @@ import { sqlTeil } from './parts/sql'
 import { apiProjektTeil } from './parts/apiProject'
 import { claudeTeil } from './parts/claude'
 import { claudeAdvancedTeil } from './parts/claudeAdvanced'
+import { pythonTeil } from './parts/python'
 import type { Bereich, Kapitel, Teil } from './parts/types'
+
+import { isProjectPart } from './parts/types'
 
 export { isProjectPart, PROJECT_PARTS } from './parts/types'
 export type { Bereich, Kapitel, ProjectPartId, Teil } from './parts/types'
@@ -29,14 +32,14 @@ export type { Bereich, Kapitel, ProjectPartId, Teil } from './parts/types'
  * Die interaktiven TypeScript-Demos teilen sich beide unter src/course/demos/.
  */
 
-/** Reihenfolge der Bereiche in Seitenleiste und Startseite. */
+/** Order of the areas in the catalogue. */
 export const BEREICHE: Bereich[] = ['frontend', 'backend', 'tools']
 
 /**
  * The parts in course order - navigation follows this list. The API project came later: it stands at the
  * end of the backend, but has number 12 so the chapter numbers of parts 10 and 11 stay the same.
  */
-export const kurs: Teil[] = [javascriptTeil, typescriptTeil, reactTeil, hooksTeil, praxisTeil, projektTeil, javaTeil, backendTeil, sqlTeil, apiProjektTeil, claudeTeil, claudeAdvancedTeil]
+export const kurs: Teil[] = [javascriptTeil, typescriptTeil, reactTeil, hooksTeil, praxisTeil, projektTeil, javaTeil, backendTeil, sqlTeil, apiProjektTeil, claudeTeil, claudeAdvancedTeil, pythonTeil]
 
 /**
  * Der rote Faden: was ein Kapitel voraussetzt. Steht hier gesammelt statt in jedem
@@ -130,6 +133,21 @@ const GRUNDLAGEN: Record<string, string[]> = {
   'claude-headless': ['claude-setup', 'claude-agent'],
   'claude-security': ['claude-agent', 'claude-settings'],
   'claude-project': ['claude-prompting', 'claude-git', 'claude-skills'],
+  // Part 13 starts from zero: Python needs no other language, the AI chapters only the basics before them.
+  'python-variablen': ['python-start'],
+  'python-kontrollfluss': ['python-variablen'],
+  'python-funktionen': ['python-kontrollfluss'],
+  'python-listen': ['python-funktionen'],
+  'python-dicts': ['python-listen'],
+  'python-klassen': ['python-funktionen', 'python-dicts'],
+  'python-dateien': ['python-funktionen', 'python-dicts'],
+  'python-numpy': ['python-listen'],
+  'python-daten': ['python-numpy', 'python-dicts'],
+  'python-ml': ['python-daten', 'python-numpy'],
+  'python-netz': ['python-ml'],
+  'python-sprachmodelle': ['python-dicts', 'python-netz'],
+  'python-llm-api': ['python-dicts', 'python-dateien'],
+  'python-agent': ['python-llm-api', 'python-sprachmodelle'],
 }
 
 export type KapitelMitTeil = Kapitel & { teil: Teil; nummer: string; grundlagen: string[]; stichworte: string[] }
@@ -149,3 +167,19 @@ export const alleKapitel: KapitelMitTeil[] = kurs.flatMap((teil) =>
 export function aufbauendAuf(id: string) {
   return alleKapitel.filter((k) => k.grundlagen.includes(id))
 }
+
+/** Address of a course page. Projects keep their own short routes (#/projekt), saved links stay valid. */
+export const courseHref = (partId: string) => (isProjectPart(partId) ? '#/' + partId : '#/kurs/' + partId)
+
+/** The other courses the chapters of a course build on, in course order. */
+export function prerequisiteParts(part: Teil): Teil[] {
+  const partOfChapter = new Map(alleKapitel.map((k) => [k.id, k.teil]))
+  const needed = new Set(
+    alleKapitel.filter((k) => k.teil === part).flatMap((k) => k.grundlagen.map((id) => partOfChapter.get(id))),
+  )
+  needed.delete(part)
+  return kurs.filter((other) => needed.has(other))
+}
+
+/** Minutes of a list of chapters as whole hours, at least one. */
+export const hoursOf = (chapters: Kapitel[]) => Math.max(1, Math.round(chapters.reduce((sum, k) => sum + k.dauer, 0) / 60))

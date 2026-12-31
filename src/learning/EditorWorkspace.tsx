@@ -74,7 +74,7 @@ export function EditorWorkspace({
   })
 
   return (
-    <div className="flex h-[70vh] min-h-96 flex-col">
+    <div className="flex h-[calc(100vh-16rem)] min-h-112 flex-col">
       <Group orientation="vertical" defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged} className="min-h-0 flex-1">
         <Panel defaultSize="62%" minSize="20%" className="min-h-0">
           {editor}
@@ -84,11 +84,11 @@ export function EditorWorkspace({
             and therefore needs a name. */}
         <Separator
           aria-label={t.bereichTeilen}
-          className="group relative h-1.5 shrink-0 bg-slate-200 transition hover:bg-brand-400 active:bg-brand-500 dark:bg-slate-800 dark:hover:bg-brand-600"
+          className="group relative h-1.5 shrink-0 bg-slate-800 transition hover:bg-brand-600 active:bg-brand-500"
         >
           <span
             aria-hidden
-            className="absolute inset-x-0 top-1/2 mx-auto h-0.5 w-10 -translate-y-1/2 rounded-full bg-slate-400 group-hover:bg-white dark:bg-slate-600"
+            className="absolute inset-x-0 top-1/2 mx-auto h-0.5 w-10 -translate-y-1/2 rounded-full bg-slate-600 group-hover:bg-white"
           />
         </Separator>
 
@@ -96,7 +96,8 @@ export function EditorWorkspace({
           <div
             role="tablist"
             aria-label={t.ausgabe}
-            className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-2 dark:border-slate-800 dark:bg-slate-950/60"
+            // `dark`: tabs and status bar belong to the editor, navy in both colour schemes.
+            className="dark flex shrink-0 gap-1 overflow-x-auto border-b border-slate-800 bg-slate-900 px-2"
           >
             {visible.map((area) => (
               <button
@@ -140,7 +141,7 @@ export function EditorWorkspace({
         </Panel>
       </Group>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-200 bg-slate-50 px-3 py-1 font-mono text-2xs text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+      <div className="dark flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-800 bg-slate-900 px-3 py-1 font-mono text-2xs text-slate-400">
         <span className="font-semibold text-slate-700 dark:text-slate-300">{kindLabel}</span>
         <CursorPosition store={cursor} />
         {duration !== null && (

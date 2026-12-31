@@ -1,6 +1,7 @@
 import type { Sprache, Zweisprachig } from '../i18n/LanguageContext'
 import { COMPOSE, DOCKERFILE, SPRING } from './backendSuggestions'
 import type { EditorLanguage } from './modes'
+import { PYTHON, PYTHON_WORDS } from './pythonSuggestions'
 import { SQL } from './sqlSuggestions'
 
 /**
@@ -304,17 +305,19 @@ export function suggestionsFor(editor: EditorLanguage, language: Sprache): Sugge
       : editor === 'yaml' ? COMPOSE
       : editor === 'properties' || editor === 'http' ? []
       : editor === 'sql' ? SQL
+      : editor === 'python' ? PYTHON
       : editor === 'react' ? [...REACT, ...JAVASCRIPT]
       : editor === 'ts' ? [...TYPESCRIPT, ...JAVASCRIPT]
       : JAVASCRIPT
   return entries.map((e) => ({ ...e, info: e.info[language] }))
 }
 
-const NO_VARIABLES = new Set(
-  'const let var function return if else for while do switch case break continue default new class extends import from export async await try catch finally throw typeof instanceof in of this true false null undefined'.split(
+const NO_VARIABLES = new Set([
+  ...PYTHON_WORDS,
+  ...  'const let var function return if else for while do switch case break continue default new class extends import from export async await try catch finally throw typeof instanceof in of this true false null undefined'.split(
     ' ',
   ),
-)
+])
 
 /**
  * Sucht passende Vorschläge für das Wort vor dem Cursor.

@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# NumPy for the Python runtime (part 13)
+*.whl binary

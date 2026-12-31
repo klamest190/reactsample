@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Icon, TeilSymbol } from '../components/Icon'
-import { KARTE, KLEBT_LG } from '../components/Ui'
+import { Icon } from '../components/Icon'
+import { Aufklapppfeil, Button, KARTE, KLEBT_LG } from '../components/Ui'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
 import { kurs } from '../course/course'
@@ -9,6 +9,12 @@ import { bausteinSchritte } from '../course/playground/locations'
 import type { Baustein, PlaygroundDaten } from '../course/playground/types'
 import type { EditorControl } from '../learning/CodeEditor'
 import { TryIt, type TryItProps } from '../learning/TryIt'
+
+/** Scrolls the row of courses - only the row, not the page. */
+const showInRow = (link: HTMLAnchorElement | null) => {
+  const row = link?.parentElement
+  if (link && row) row.scrollLeft = link.offsetLeft - row.offsetLeft - 16
+}
 
 /**
  * Playground: frei programmieren - ein Editor pro Kursteil, ohne Aufgabe und ohne Tests.
@@ -25,31 +31,30 @@ export function Playground({ teil }: { teil?: string }) {
   const { sprache } = useSprache()
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-3">
-        <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/20">
-            <Icon name="spielwiese" className="size-5" />
-          </span>
-          {t.playgroundKopf}
-        </h1>
-        <p className="max-w-3xl text-slate-600 dark:text-slate-400">{t.playgroundText}</p>
-        <nav aria-label={t.playgroundTeile} className="flex flex-wrap gap-2">
+    // Full width: here the space belongs to the editor.
+    <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">{t.playgroundKopf}</h1>
+          <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-400">{t.playgroundText}</p>
+        </div>
+        <nav aria-label={t.playgroundTeile} className="flex gap-x-5 overflow-x-auto border-b border-slate-200 md:flex-wrap dark:border-slate-800">
           {playgrounds.map((p) => {
             const kursTeil = kurs.find((k) => k.id === p.teil)!
             const aktiv = p === daten
             return (
               <a
                 key={p.teil}
+                // On phones the row scrolls: start with the current course in view.
+                ref={aktiv ? showInRow : undefined}
                 href={'#/playground/' + p.teil}
                 aria-current={aktiv ? 'page' : undefined}
-                className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm transition ${
+                className={`flex min-h-11 shrink-0 items-center border-b-2 text-sm font-medium transition ${
                   aktiv
-                    ? 'border-brand-500 bg-brand-50 font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-200'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'
+                    ? 'border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-300'
+                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-950 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-white'
                 }`}
               >
-                <TeilSymbol teil={p.teil} groesse="klein" />
                 {kursTeil.kurztitel[sprache]}
               </a>
             )
@@ -114,31 +119,25 @@ function Arbeitsflaeche({ daten }: { daten: PlaygroundDaten }) {
   return (
     <div className="space-y-4">
       {/* Vorlagen */}
-      <section aria-labelledby="vorlagen-titel" className="space-y-2">
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <h2 id="vorlagen-titel" className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-            {t.vorlagen}
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t.vorlageHinweis}</p>
-        </div>
+      <section aria-labelledby="vorlagen-titel" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 id="vorlagen-titel" className="text-sm font-semibold">
+          {t.vorlagen}
+        </h2>
         <ul className="flex flex-wrap gap-2">
           {daten.vorlagen.map((v) => (
             <li key={v.titel.en}>
-              <button
-                onClick={() => vorlageLaden(v.code)}
-                title={v.info[sprache]}
-                className="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm transition hover:border-brand-500 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-brand-300"
-              >
+              <Button variante="sekundaer" onClick={() => vorlageLaden(v.code)} title={v.info[sprache]}>
                 {v.titel[sprache]}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
+        <p className="text-xs text-slate-600 dark:text-slate-400">{t.vorlageHinweis}</p>
       </section>
 
       {daten.hinweis && (
-        <p className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          <Icon name="gluehbirne" className="mt-0.5 size-4 opacity-80" />
+        <p className="flex gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <Icon name="info" className="mt-0.5 size-4" />
           <span>{daten.hinweis[sprache]}</span>
         </p>
       )}
@@ -148,7 +147,7 @@ function Arbeitsflaeche({ daten }: { daten: PlaygroundDaten }) {
       >
         {/* Collapsed, only a narrow bar with the toggle is left. */}
         {!blocksOpen && (
-          <aside className={`${KARTE} ${KLEBT_LG} flex items-center justify-center p-1 lg:flex-col lg:py-3`}>
+          <aside className={`${KARTE} ${KLEBT_LG} flex items-center max-lg:order-last justify-center p-1 lg:flex-col lg:py-3`}>
             <button
               onClick={() => setBlocksOpen(true)}
               aria-label={t.bausteineAusklappen}
@@ -164,7 +163,8 @@ function Arbeitsflaeche({ daten }: { daten: PlaygroundDaten }) {
         {blocksOpen && (
           <aside
             aria-labelledby="bausteine-titel"
-            className={`${KARTE} ${KLEBT_LG} lg:flex lg:flex-col`}
+            // On small screens the editor comes first, the blocks below it.
+            className={`${KARTE} ${KLEBT_LG} max-lg:order-last lg:flex lg:flex-col`}
           >
             <div className="space-y-2 border-b border-slate-200 p-3 dark:border-slate-800">
               <div className="flex items-center gap-2">
@@ -198,8 +198,8 @@ function Arbeitsflaeche({ daten }: { daten: PlaygroundDaten }) {
                 // Beim Filtern alle Treffer zeigen, sonst nur die erste Gruppe offen.
                 <details key={g.titel.en + (suche ? ':suche' : '')} open={Boolean(suche) || i === 0} className="group mb-1">
                   <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
-                    <span className="text-slate-400 transition group-open:rotate-90" aria-hidden>
-                      ▸
+                    <span className="transition group-open:rotate-90">
+                      <Aufklapppfeil offen={false} />
                     </span>
                     <span className="flex-1">{g.titel[sprache]}</span>
                     <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">{g.bausteine.length}</span>

@@ -18,7 +18,9 @@ import type { ExerciseMode } from '../../learning/modes'
  * (siehe learning/Text.tsx): `code`, **fett** und [[kapitel-id]] als Link.
  */
 
-export type Stufe = 'vorhersage' | 'fehler' | 'ergaenzen' | 'frei'
+/** The four levels, easiest first. */
+export const LEVELS = ['vorhersage', 'fehler', 'ergaenzen', 'frei'] as const
+export type Stufe = (typeof LEVELS)[number]
 
 type Basis = {
   /** Kursweit eindeutig - auch Schlüssel für gespeicherten Code. */

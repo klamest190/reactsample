@@ -4,7 +4,7 @@
  * Builds the app like `npm run build`, serves it like `npm run preview` and checks it in the
  * installed Chrome. e2e:content checks the course contents; this checks the pages people see:
  *
- *  1. Every page (start, glossary, project, chapters, playgrounds) - German, light, desktop:
+ *  1. Every page (start, course pages, exercise list, glossary, chapters, playgrounds) - German, light, desktop:
  *     - no JavaScript error on the page
  *     - every extra exercise opened and every sample solution applied: each must turn green,
  *       no editor may hang ("Tests laufen …")
@@ -23,6 +23,8 @@ import { createRequire } from 'node:module'
 import { launchBrowser, startServer } from './test-server.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
+// `-- --app`: only the checks of the app itself (part 3), without visiting every page.
+const onlyApp = process.argv.includes('--app')
 const filter = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? ''
 // Pages checked at the same time: `-- --parallel=1` for a slow machine.
 const PARALLEL = Number(process.argv.find((a) => a.startsWith('--parallel='))?.split('=')[1] ?? Math.min(4, os.availableParallelism()))
@@ -35,11 +37,13 @@ const ids = (text, pattern) => [...new Set([...text.matchAll(pattern)].map((m) =
 const chapters = ids(readAll('src/course/parts'), /^ {6}id: '([a-z0-9-]+)'/gm)
 const steps = ['project', 'apiProject'].flatMap((dir) => ids(fs.readFileSync(path.join(root, `src/course/${dir}/meta.ts`), 'utf8'), /^ {4}id: '((?:projekt|api)-[a-z0-9-]+)'/gm))
 const playgrounds = ids(readAll('src/course/playground'), /^ {2}teil: '([a-z0-9-]+)'/gm)
-const routes = ['', 'glossar', 'projekt', 'api-projekt', ...chapters, ...steps, ...playgrounds.map((teil) => 'playground/' + teil)].filter((route) =>
-  route.startsWith(filter),
+// Course pages: the id of every part stands at two spaces in its file; projects have their own routes.
+const courses = ids(readAll('src/course/parts'), /^ {2}id: '([a-z0-9-]+)'/gm).filter((id) => !['projekt', 'api-projekt'].includes(id))
+const routes = ['', 'uebungen', 'glossar', 'projekt', 'api-projekt', ...courses.map((id) => 'kurs/' + id), ...chapters, ...steps, ...playgrounds.map((teil) => 'playground/' + teil)].filter((route) =>
+  !onlyApp && route.startsWith(filter),
 )
-if (!filter && (chapters.length < 50 || steps.length < 24 || playgrounds.length < 9)) {
-  throw new Error(`Routen nicht gefunden (${chapters.length} Kapitel, ${steps.length} Projektschritte, ${playgrounds.length} Playgrounds) - hat sich die Ablage geändert?`)
+if (!filter && !onlyApp && (courses.length < 11 || chapters.length < 50 || steps.length < 24 || playgrounds.length < 9)) {
+  throw new Error(`Routen nicht gefunden (${courses.length} Kurse, ${chapters.length} Kapitel, ${steps.length} Projektschritte, ${playgrounds.length} Playgrounds) - hat sich die Ablage geändert?`)
 }
 
 // Page-level rules axe cannot limit to a part of the page - checked by hand without previews.
@@ -269,6 +273,33 @@ if (!filter) {
     const header = await page.textContent('header')
     // The counter follows other header text without a space - no \b before the number.
     expect(/(^|\D)1\/\d+/.test(header), `Fortschritt: ${header.match(/\d+\/\d+/)?.[0]}`)
+    await close()
+  })
+
+  await check('Übungsliste filtert und öffnet die Übung im Kapitel', async () => {
+    const { page, close } = await openPage('uebungen', { language: 'de', theme: 'light', width: 1300 })
+    await page.getByRole('combobox', { name: 'Kurs' }).selectOption('sql')
+    const row = page.locator('main ul a').first()
+    const hash = await row.getAttribute('href')
+    expect(hash.startsWith('#/sql-'), `Filter zeigt ${hash}`)
+    await row.click()
+    const target = page.locator(`[data-exercise="${hash.split('/uebung-')[1]}"] > button`)
+    await target.waitFor({ timeout: 30000 })
+    expect((await target.getAttribute('aria-expanded')) === 'true', 'Übung ist zu')
+    await page.waitForTimeout(1500)
+    const top = await target.evaluate((el) => el.getBoundingClientRect().top)
+    expect(top >= 0 && top < 900, `Übung nicht im Bild (${Math.round(top)}px)`)
+    await close()
+  })
+
+  await check('Kursinhalt am Handy öffnen und Kapitel wählen', async () => {
+    const { page, close } = await openPage('js-variablen', { language: 'de', theme: 'light', width: 390 })
+    const list = page.locator('#kursinhalt')
+    expect(!(await list.isVisible()), 'Liste ist schon offen')
+    await page.locator('main button[aria-controls="kursinhalt"]:visible').click()
+    await list.locator('a[href="#/js-funktionen"]').click()
+    await page.waitForFunction(() => location.hash === '#/js-funktionen')
+    expect(!(await list.isVisible()), 'Liste bleibt offen')
     await close()
   })
 

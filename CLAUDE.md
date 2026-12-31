@@ -1,7 +1,7 @@
 # CLAUDE.md - reactsample
 
 Ein zweisprachiger (DE/EN) Lernpfad im Browser: JavaScript, TypeScript, React, Java, Spring Boot,
-Docker und SQL - mit Editoren, die den Code wirklich ausführen, Übungen mit Tests und Quiz.
+Docker, SQL, Claude Code und Python mit KI - mit Editoren, die den Code wirklich ausführen, Übungen mit Tests und Quiz.
 Die README beschreibt die Inhalte und Editoren ausführlich; diese Datei ist die Karte für die Arbeit
 am Code.
 
@@ -26,6 +26,7 @@ npm run e2e:content -- praxis-   # nur IDs mit diesem Anfang
 npm run e2e:content -- --build   # dasselbe auf dem Produktions-Build (so läuft es in der CI)
 npm run e2e:pages    # jede Seite im Produktions-Build: Seitenfehler, alle Musterlösungen grün,
                        # axe-core (hell + dunkel), Handybreite, App-Funktionen (~4 min, 4 Seiten parallel)
+npm run e2e:pages -- --app       # nur Teil 3: die App-Funktionen (Suche, Sprache, Übungsliste …)
 npm run e2e:pages -- js-        # nur Routen mit diesem Anfang (--parallel=N für mehr/weniger gleichzeitig)
 npm test               # Vitest, drei Projekte (vite.config.ts): unit (Node), dom (jsdom), content
 npm test -- java       # nur Dateien mit "java" im Pfad - z.B. Teil 7 (backend, sql ebenso)
@@ -52,11 +53,12 @@ was erst dann grün ist, erscheint als Warnung „instabil“.
 
 ```
 CLAUDE.md README.md          diese Karte / ausführliche Doku
+PRODUCT.md DESIGN.md         Produktwahrheit / Designsystem (Skill impeccable liest beide; .impeccable/ = Richtungsentscheid)
 LICENSE                      MIT
 .editorconfig .nvmrc         Editor-Grundeinstellungen (LF, 2 Leerzeichen) / Node-Version für CI und nvm
 index.html                   App-Einstieg
 selftest.html                Einstieg für e2e:content (src/selftest/main.ts)
-vite.config.ts               Tailwind, React, optimizeDeps.exclude für PGlite, Vitest-Projekte und Coverage
+vite.config.ts               Tailwind, React, Python-Laufzeit (Plugin), optimizeDeps.exclude für PGlite, Vitest-Projekte und Coverage
 tsconfig.*.json              app (src ohne Tests), node (vite.config), test (src/**/*.test.ts[x] + src/test, Node-Typen)
 .github/workflows/ci.yml     CI: Job "code" (lint, build, Vitest mit Coverage), Job "browser" (e2e:content --build, e2e:pages)
 .github/dependabot.yml       Abhängigkeiten: npm wöchentlich (minor/patch gebündelt), Actions monatlich
@@ -65,11 +67,13 @@ scripts/
   test-server.mjs            gemeinsam: Dev-Server oder Produktions-Build + Vorschau-Server, Chrome/Edge starten
   e2e-content.mjs            e2e:content - öffnet selftest.html, wertet aus (--build: Produktions-Build)
   e2e-pages.mjs              e2e:pages - jede Seite im Produktions-Build (siehe oben)
+  vite-python.ts             Vite-Plugin: Pyodide + NumPy-Wheel aus der eigenen Seite (Dev-Middleware, emitFile im Build)
+  update-numpy.mjs           holt das zu Pyodide passende NumPy-Wheel mit Prüfsumme
   coverage-summary.mjs       Coverage-Tabelle für die Job-Zusammenfassung der CI
 src/
   main.tsx App.tsx           Einstieg; Layout, Hash-Routing, Seitenwahl, Sprachumschalter.
-                             Im ersten Download: Kopfzeile, Seitenleiste, Startseite. Kapitelseite, Glossar,
-                             Projekt, Playground und Suche (mit Glossar-Daten) werden nachgeladen,
+                             Im ersten Download: Kopfzeile, Kursinhalt, Startseite. Kapitel-, Kurs- und
+                             Übungsseite, Glossar, Playground und Suche (mit Glossar-Daten) werden nachgeladen,
                              die Kapitelseite schon im Leerlauf (requestIdleCallback)
   index.css                  Tailwind, Design-Tokens (brand-*), Dark Mode, Vorschau-Styles
   i18n/
@@ -78,23 +82,28 @@ src/
     localized.ts             localized(text, language) für string | zweisprachig
   components/                App-Oberfläche
     Icon.tsx                 alle SVG-Icons (Strichstil) + Logo + Teil-Symbol - keine Emoji in der UI
-    partStyle.ts             Icon/Kürzel je Kursteil, Farben je Bereich (BEREICH_STIL: eine Linie = eine Farbe)
-    StationDot.tsx           Stationspunkt der Streckenkarte (offen, begonnen, fertig) - das eine Zeichen für Fortschritt:
-                             Karte, Seitenleiste, Lernziele, Projektschritte
+    partStyle.ts             Icon/Kürzel je Kursteil (Kacheln neutral, keine Farbe je Kurs oder Bereich)
+    Header.tsx               Kopfzeile aller Seiten: vier Bereiche, Suche, Fortschritt, Sprache, Farbschema
+    CourseNav.tsx            Kapitel des Kurses neben der Lektion: Spalte ab lg (einklappbar), darunter Overlay
+    LessonBar.tsx            klebt unten in der Lektion: vor, zurück, Position, „Kapitel abschließen“
+    ProgressMark.tsx progressState.ts   das eine Zeichen für Fortschritt (offen, begonnen, fertig) + Balken
+    CodeWindow.tsx           Codefenster eines Kurses auf dem Navy-Band (Inhalte: course/snippets.ts)
+    LevelBadge.tsx           Stufe einer Übung: Name + ein bis vier Balken
     scrollFocus.ts           focusableWhenScrolling: Scroll-Container per Tastatur erreichbar, solange sie scrollen
     Ui.tsx                   Bausteine der Kapiteltexte (Abschnitt, Absatz, Hinweis, Merke, Button, Karte …)
-    Sidebar.tsx Search.tsx Outline.tsx ChapterLink.tsx ErrorBoundary.tsx
+    Search.tsx Outline.tsx ChapterLink.tsx ErrorBoundary.tsx
   context/                   ThemeContext, ProgressContext (Kapitel, Quiz, gelöste Übungen), ChapterContext
   hooks/                     useHashRoute, useLocalStorage, useActiveSection, useDebounce … (+ hooks.test.tsx)
-  pages/                     HomePage, ChapterPage, GlossaryPage, ProjectOverview, Playground
+  pages/                     HomePage (nächstes Kapitel + Kurskatalog), CoursePage (#/kurs/<teil>, auch #/projekt und
+                             #/api-projekt), ChapterPage, ExercisesPage (#/uebungen), GlossaryPage, Playground
   course/                    INHALTE
     course.ts                Reihenfolge der Teile, Voraussetzungen (roter Faden, bewusst zentral), Kapitelliste
     parts/                   ein Teil pro Datei: Kapitel (id, Titel, Lernziele, Stichworte, lazy Komponente de/en);
                              types.ts: Teil, Kapitel, Lader
-    routeMap.ts              Streckenkarte der Startseite: Linie je Bereich, Spalten und Umstiege aus GRUNDLAGEN (+ Test)
+    snippets.ts              Codefenster je Kurs (wenige Zeilen + Ausgabe); jeder Kurs braucht eins (integrity.test.ts)
     glossary.ts              Glossar-Einträge
     integrity.test.ts        Kurs als Daten prüfen: IDs eindeutig, Verweise gültig, jedes Kapitel DE + EN
-    js/ typescript/ react/ hooks/ practice/ java/ backend/ sql/
+    js/ typescript/ react/ hooks/ practice/ java/ backend/ sql/ python/
       Name.tsx               Kapiteltext DE  ┐ gleiche benannte Export-Komponente
       Name.en.tsx            Kapiteltext EN  ┘
       Name.code.ts           Code, Tests, Lösungen, Tipps - einmal, auf Englisch
@@ -127,6 +136,7 @@ src/
     TryItSpring.tsx          Spring über src/spring: Server-Log, HTTP-Client, Beans
     TryItHttp.tsx            Tests für eine fertige API schreiben (Modus http, src/spring/httpTests.ts)
     TryItDocker.tsx          Dockerfile- und Compose-Editor über src/docker
+    TryItPython.tsx          Python über src/python (Vorschläge: pythonSuggestions.ts)
     TryItSql.tsx             SQL über src/sql, darüber SqlDataPanel.tsx (Beispieldaten)
     Workbench.tsx            Mehrdatei-Editor (Full-Stack-Kapitel, BusinessApp)
     modes.ts                 Register: Modi, Editorsprachen, Abzeichen, Hervorhebung nach Titel
@@ -139,10 +149,10 @@ src/
     editorGlobals.ts         Hooks ohne Import als .d.ts - gemeinsam für tsc-Worker und Monaco
     monaco/
       setup.ts               Monaco einrichten (lokale Fassung statt CDN, Worker, TS-Optionen, extraLibs)
-      themes.ts              die zwei Themes - Farben wie highlight.tsx, auf WCAG AA gerechnet
+      themes.ts              das Theme (immer Navy) - Farben wie highlight.tsx, auf WCAG AA gerechnet
       languages.ts           EditorLanguage -> Monaco-Sprache/Dateiendung + Register je Modell
       completion.ts          die Vorschläge des Kurses als Monaco-Provider (nutzt search())
-    highlight.tsx            Syntax-Highlighter (code, konfig, sql)
+    highlight.tsx            Syntax-Highlighter (code, config, sql, python)
     suggestions.ts backendSuggestions.ts sqlSuggestions.ts   Vorschläge im Editor
     reactCompile.ts          sucrase → Komponente, mit eigenen Globalen für Tests
     reactTestKit.ts          Mini-Testing-Library der React-Übungen (render, click, mockFetch …)
@@ -155,6 +165,9 @@ src/
                              die richtige und fehlerhafte APIs
   docker/                    Docker-Simulator (build, compose, cli, yaml) - kein React
   sql/                       PostgreSQL via PGlite im Worker (engine, client, check, dataset) - kein React
+  python/                    CPython 3.14 via Pyodide - kein React: runner.py (Lauf + Tests, frischer Namensraum und Ordner),
+                             engine.ts (laden, NumPy bei Bedarf), worker.ts + client.ts (Browser), anthropic_stub.py
+                             (Paket anthropic mit simulierten Antworten), contents.ts, wheels/ (NumPy, + Test)
   claude/                    Claude-Code-Simulator - kein React: session.ts (Zustandsmaschine shell/login/repl/
                              permission, Checkpoints, Plan-Modus, Print-Modus mit Flags), commands.ts (Slash-Commands),
                              agent.ts (Prompt -> Absicht -> Tool-Schritte; Reihenfolge in planPrompt zählt), hooks.ts,
@@ -166,10 +179,10 @@ src/
                              results.ts (RuntimeResult, ContentResult, runCases - gemeinsam für alle Laufzeiten),
                              tryItUsages.ts (liest <TryIt id mode typed preview> aus den Kapitelquellen),
                              projectSteps.ts (prüft die Schritte des API-Projekts ohne Browser),
-                             java|backend|sql|apiProject.content.test.ts (Vitest: Laufzeit-Selbsttests + alle Beispiele in Node)
+                             java|backend|sql|python|apiProject.content.test.ts (Vitest: Laufzeit-Selbsttests + alle Beispiele in Node)
 ```
 
-Laufzeiten (`java/`, `spring/`, `docker/`, `sql/`) kennen kein React und kein DOM, damit sie auch in
+Laufzeiten (`java/`, `spring/`, `docker/`, `sql/`, `python/`) kennen kein React und kein DOM, damit sie auch in
 Node laufen (Vitest-Projekt `content`). Die Tür nach außen ist jeweils `index.ts` bzw.
 `client.ts`; `contents.ts`/`check.ts` prüfen die Kapitelbeispiele.
 
@@ -230,28 +243,30 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
 - **Keine Emoji in der Oberfläche** - Icons aus `components/Icon.tsx` (fehlende dort ergänzen).
   Kursinhalte (Kapiteltexte, Beispielcode, simulierte Terminalausgaben) dürfen Emoji haben.
 - Tailwind-Klassen als ganze Strings (der Scanner findet keine zusammengesetzten).
-- Farben/Theme: `brand-*` Tokens (Petrol), jede Fläche mit `dark:`-Variante. Bereiche haben eigene
-  Linienfarben `frontend-*` (= brand), `backend-*` (Ocker), `tools-*` (Beere) - über `BEREICH_STIL` in
-  `partStyle.ts`, nicht eine Farbe pro Teil. Schrift: Atkinson Hyperlegible Next (Text), JetBrains Mono
-  (Code), beide über `@fontsource` ohne CDN.
-- **Fortschritt = `StationDot` in der Linienfarbe** des Bereichs (auch aktive Einträge in Seitenleiste und
-  Gliederung, über `BEREICH_STIL`). Grün (`emerald`) heißt nur: Code lief oder Test/Quiz bestanden.
+- **Design: siehe `DESIGN.md`** (Coding-Plattform: Katalog, Kurs, Lektion, Übungen, Playground). Eine Akzentfarbe
+  `brand-*` (Kobalt) für Aktion, Position und Fortschritt, sonst neutrales Slate, jede Fläche mit `dark:`-Variante.
+  Navy (`slate-900/950`) in beiden Farbschemata: Kopfzeile, Band auf Start- und Kursseite, aller Code.
+  Schrift: Atkinson Hyperlegible Next (Text), JetBrains Mono (nur Code), beide über `@fontsource` ohne CDN.
+- **Code ist immer dunkel:** Codeflächen tragen die Klasse `dark`, damit greifen ihre `dark:`-Varianten auch im
+  hellen Design. Vorschauen (`data-preview`) nie in so einen Bereich legen, sie folgen dem Farbschema der Seite.
+- **Fortschritt = `ProgressMark`/`ProgressBar`** in der Akzentfarbe. Grün (`emerald`) heißt nur: Code lief oder
+  Test/Quiz bestanden.
 - **Touch-Ziele 44px**: kleine Knöpfe mit `TOUCH_TARGET` aus `Ui.tsx` (unsichtbarer Rand, braucht 12px Abstand),
   Listen und Chips mit `pointer-coarse:`-Abständen.
-- **Die Route kann ein Ziel in der Seite haben** (`hooks-usestate/abschnitt-3`): für die Navigation nur den Teil
+- **Die Route kann ein Ziel in der Seite haben** (`hooks-usestate/abschnitt-3`, `js-variablen/uebung-…`): für die Navigation nur den Teil
   vor dem `/` vergleichen.
 - Beschriftungen in Satzschreibung: keine `uppercase`-Überschriften mit Sperrung, kein `→` an Knopftexten,
   kein „·“ als Trenner (Komma, Klammer, Doppelpunkt oder Abstand zwischen zwei Elementen).
-  Kästen nur, wo sie etwas abgrenzen (Editor, Hinweis, gewählte Station) - keine Kartenwände.
-- **Schriftgrößen der Seiten: fünf Stufen** - `text-xs` (Meta), `text-sm` (Oberfläche), `text-base` (Fließtext),
-  `text-xl` (Vorspann, Abschnitte), `text-4xl` (Seitentitel, am Handy `text-3xl`). Die Editoren haben darunter
+  Kästen nur, wo sie etwas abgrenzen (Editor, Hinweis, Kurs im Katalog) - sonst Listen mit Trennlinien.
+- **Schriftgrößen der Seiten: sechs Stufen** - `text-xs` (Meta), `text-sm` (Oberfläche), `text-base` (Fließtext),
+  `text-xl` (Vorspann), `text-2xl` (Abschnitte), `text-4xl` (Seitentitel, am Handy `text-3xl`). Die Editoren haben darunter
   eigene Stufen (`text-3xs`/`2xs`/`code` in `index.css`). Kapitelinhalte (Demos) sind davon ausgenommen.
 - **Eine Breite in Kapiteln:** Die Kapitelspalte ist auf die Lesebreite begrenzt (`max-w-3xl`, Spalte in
   `ChapterPage.tsx`) - Text, Editoren, Hinweise und Tabellen enden an derselben Kante. Ausnahme: die
   Claude-Lektionen mit ihrer geteilten Ansicht.
-- **Breite Bildschirme: Variante `wide:`** (`index.css`; ab 1696px, bei eingeklappter Seitenleiste ab 1440px).
+- **Breite Bildschirme: Variante `wide:`** (`index.css`; ab 1696px, bei eingeklapptem Kursinhalt und auf Seiten ohne ihn ab 1440px).
   Dann nutzt die Kapitelspalte den ganzen Platz: Editoren zeigen die Ausgabe neben dem Code (`data-output` in
-  `EditorFrame.tsx`), Tabellen, Quiz, Glossar, Projekt und Startseite gehen in die Breite. Fließtext und Hinweise
+  `EditorFrame.tsx`), Tabellen, Quiz und Glossar gehen in die Breite. Fließtext und Hinweise
   behalten `max-w-3xl`. Keine Container-Abfrage um Editoren: `position: fixed` darin würde gefangen.
 - **Kontrast (WCAG AA 4,5:1)**, von `e2e:pages` geprüft. Text auf Weiß/`slate-50`: mindestens
   `text-slate-500`, auf getönten Flächen (`slate-100`, `brand-50` …) `text-slate-600`; im Dunkeln
@@ -277,7 +292,7 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
   Produktions-Build.
 - **Tailwind zur Laufzeit** (`tailwindEngine.ts`) erzeugt CSS für Klassen im Editor-Code. Es liegt in der
   Ebene `preview` unter `utilities` (`@layer`-Reihenfolge in `index.css`). Ohne das hat eine Vorschau
-  mit `bg-white` die `dark:`-Klassen der Seite überschrieben - die Seitenleiste wurde im Dunkeln hell.
+  mit `bg-white` die `dark:`-Klassen der Seite überschrieben - die Navigation wurde im Dunkeln hell.
 - **Alle Editoren einer Seite teilen sich `window`.** Tests dürfen keine Globalen ersetzen, die
   Vorschauen und andere Beispiele mitbenutzen: `mockFetch` tauscht deshalb nur das `fetch`, das
   `compile` dem getesteten Code als Globale gibt. React-Übungen starten ihre Tests erst,
@@ -290,6 +305,8 @@ React-Wurzel der Vorschau, die PGlite-Verbindung.
   des Laufs ändert - Kontrastfehler im Dunkeln erst an einer frisch geladenen Seite bestätigen.
 - Playground-IDs (`teil: '…'`) stehen in den Dateien unter `course/playground/`, nicht in `index.ts`.
 - Kapitel-Imports in `course/parts/*.ts` müssen existieren, sonst bricht Vite ab (beim Anlegen zuerst die Dateien).
+- **Pyodide und das NumPy-Wheel gehören zusammen:** Version exakt festschreiben, nach einem Update
+  `node scripts/update-numpy.mjs` ausführen (`wheels.test.ts` prüft es). `int` ist in WASM-NumPy 32 Bit breit.
 - PGlite ist in `optimizeDeps.exclude` - nicht entfernen, sonst lädt die WASM-Datei nicht.
 - **axe misst auch Monacos DOM.** `e2e:pages` nimmt nur `[data-preview]` und iframes aus - die
   Token-Farben im Editor müssen also 4,5:1 schaffen. Gerechnet wird gegen den *ungünstigsten*

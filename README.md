@@ -1,4 +1,4 @@
-# Lernpfad JS & React · JS & React Learning Path
+# Lernpfad · Learning Path
 
 Eine interaktive Wissensdatenbank mit **React 19 + TypeScript + Tailwind CSS v4 + Vite**: erst die
 JavaScript-Grundlagen, dann TypeScript, dann React und ausführlich die Hooks. In jedem Kapitel gibt es
@@ -25,6 +25,11 @@ Automatisierung in der CI, Sicherheit und ein Praxisprojekt (Teil 11). Geübt wi
 Claude-Code-Terminal (`src/claude/`), das Aufgaben selbst prüft. Mehr unter
 [Der Claude-Code-Teil](#der-claude-code-teil).
 
+**Teil 13: Python & KI** fängt bei null an und führt bis zum eigenen Agenten: Sprache, NumPy, Datenaufbereitung,
+maschinelles Lernen, ein neuronales Netz von Hand, Sprachmodelle, die Claude API, RAG und Agenten. Hier läuft
+**echtes CPython 3.14** als WebAssembly ([Pyodide](https://pyodide.org)), ausgeliefert von der Seite selbst. Mehr
+unter [Der Python-Teil](#der-python-teil).
+
 **Alles ist frei erreichbar** - es gibt keine Level und nichts wird freigeschaltet. Den roten Faden
 liefern Querverweise („Baut auf“, „Darauf bauen auf“) und ein durchgehendes **ToDo-App-Projekt**, das
 mit den Kapiteln wächst.
@@ -44,12 +49,13 @@ npm run dev     # Entwicklungsserver auf http://localhost:5173
 npm run build   # Produktionsbuild nach dist/
 npm run preview # Produktionsbuild lokal ansehen
 npm run lint    # oxlint
-npm test              # Vitest: Unit-Tests, Hooks/Komponenten (jsdom) und alle Beispiele der Teile 7-9 in Node
+npm test              # Vitest: Unit-Tests, Hooks/Komponenten (jsdom) und alle Beispiele der Teile 7-9 und 13 in Node
 npm run test:coverage # dasselbe mit Abdeckungsbericht (coverage/)
 npm run e2e:content  # Selbsttest: führt alle Beispiele, Übungen und Projektschritte aus
 npm test -- java     # nur Teil 7: die Java-Laufzeit und alle Java-Beispiele (ohne Browser)
 npm test -- backend  # nur Teil 8: Spring-Laufzeit, Docker-Simulator und alle Beispiele (ohne Browser)
 npm test -- sql      # nur Teil 9: SQL-Laufzeit, Beispieldatenbank und alle Beispiele auf echtem PostgreSQL (ohne Browser)
+npm test -- python   # nur Teil 13: Python-Laufzeit und alle Beispiele auf echtem CPython (ohne Browser)
 npm run e2e:pages   # jede Seite im Produktions-Build: Fehler, Musterlösungen, Barrierefreiheit, Handy, App-Funktionen
 ```
 
@@ -70,8 +76,8 @@ Mit `-- --build` läuft derselbe Test auf dem Produktions-Build - manche Fehler 
 
 ### Seitentest
 
-`npm run e2e:pages` baut die App wie `npm run build` und öffnet jede Seite (Start, Glossar, Projekt, Projektschritte,
-alle Kapitel und Playgrounds) im installierten Chrome:
+`npm run e2e:pages` baut die App wie `npm run build` und öffnet jede Seite (Start, Kursseiten, Übungsliste, Glossar,
+Projektschritte, alle Kapitel und Playgrounds) im installierten Chrome:
 
 - keine JavaScript-Fehler auf der Seite,
 - jede Zusatzübung aufgeklappt, jede Musterlösung übernommen - alle Tests grün, kein Editor hängt,
@@ -118,21 +124,25 @@ Der Fortschritt („Kapitel abschließen“) und der Code in den Editoren werden
 | **10 · Claude Code: Grundlagen** 🤖 | Wie KI-Agenten arbeiten · Setup & Grundlagen · Slash-Commands · Kontext & Dateien (CLAUDE.md, `@`) · Gute Aufträge formulieren · Agentic Loop & Tools (Erlaubnisse, Modi, Regeln) · Git-Workflows & Checkpoints |
 | **11 · Claude Code: Erweitern & Automatisieren** 🧩 | Einstellungen · Hooks · **Skills** · Subagents · MCP · Plugins & Marketplaces · Headless & CI · Sicher arbeiten · **Praxisprojekt: ein Feature von Anfang bis Ende** |
 | **12 · Projekt: ToDo-API** 🧾 | Datenmodell in Java · REST-API · Datenbank · Eingaben prüfen · Saubere Fehler · Regeln & Konfiguration · **Eigene Tests für die API** · Docker Compose · **Challenge: Ausgaben-API** · Anleitung für den eigenen Rechner |
+| **13 · Python & künstliche Intelligenz** | Python kennenlernen · Variablen · Bedingungen & Schleifen · Funktionen · Listen & Comprehensions · Dictionaries & Sets · Klassen & Dataclasses · Fehler, Dateien & Module · NumPy · Daten vorbereiten · **Maschinelles Lernen** · **Neuronale Netze** · **Wie Sprachmodelle funktionieren** · **Ein Sprachmodell per API nutzen** · **RAG & KI-Agenten** |
 
 Teil 7 ist **eigenständig**: Er setzt keinen der Teile 1-6 voraus und benutzt nichts daraus. Die
 Querverweise dorthin sind Vergleiche, keine Voraussetzungen. Teil 8 setzt Teil 7 voraus (Klassen,
 Records, Collections) und für das Kapitel „React trifft Spring Boot“ auch `fetch` aus Teil 5.
 Teil 9 steht wieder für sich: SQL braucht keine Programmiersprache. Die Verweise auf Spring Data und
 Docker zeigen nur, wo das Wissen im Backend gebraucht wird.
-Die Teile 10 und 11 stehen im eigenen Bereich „Werkzeuge“ und setzen nur das Arbeiten im Terminal voraus
+Die Teile 10 und 11 stehen im Bereich „KI & Werkzeuge“ und setzen nur das Arbeiten im Terminal voraus
 („Lokal entwickeln“ aus Teil 5); Teil 11 baut auf Teil 10 auf.
 Teil 12 wendet die Teile 7 bis 9 an. Er steht in der Navigation am Ende des Backends und hat nur deshalb die
 Nummer 12, damit sich die Kapitelnummern der Teile 10 und 11 nicht verschieben.
+Teil 13 setzt keinen anderen Teil voraus: Python beginnt bei der ersten Zeile, die KI-Kapitel bauen nur darauf auf.
 
 Zum Nachschlagen gibt es außerdem:
 
-- **🔍 Suche** (`Strg`/`⌘` + `K`) über Kapitel, Stichworte, Glossar und Projektschritte
-- **📚 Glossar** mit rund 50 Begriffen (`#/glossar/closure` springt direkt zu einem Eintrag)
+- **Kursseiten** (`#/kurs/python`) mit allen Kapiteln, Fortschritt und den Kursen, auf denen sie aufbauen
+- **Übungsliste** (`#/uebungen`): alle Zusatzübungen, filterbar nach Stufe, Kurs und Stand
+- **🔍 Suche** (`Strg`/`⌘` + `K`) über Kurse, Kapitel, Stichworte, Glossar und Projektschritte
+- **📚 Glossar** mit rund 130 Begriffen (`#/glossar/closure` springt direkt zu einem Eintrag)
 - **🧵 Projektübersichten** (`#/projekt`, `#/api-projekt`) mit dem Vorwissen jedes Schritts
 - **🛝 Playground** (`#/playground/<teil>`) - siehe [Der Playground](#der-playground)
 
@@ -166,13 +176,13 @@ src/
   java/                  ☕ Die Java-Laufzeit - reines TypeScript, kein React, kein DOM
     lexer.ts               Zeichen → Token
     parser.ts              Token → Syntaxbaum (ast.ts)
-    pruefer.ts             Typprüfung VOR dem Lauf - das, was javac macht
+    typeChecker.ts         Typprüfung VOR dem Lauf - das, was javac macht
     interpreter.ts         Führt den Syntaxbaum aus - die Rolle der JVM
-    bibliothek.ts          System.out, Math, String, ArrayList, HashMap, Exceptions …
-    werte.ts               int/double/String/Objekte zur Laufzeit, Java-Ausgabeformat
+    library.ts             System.out, Math, String, ArrayList, HashMap, Exceptions …
+    values.ts              int/double/String/Objekte zur Laufzeit, Java-Ausgabeformat
     index.ts               javaAusfuehren() + javaPruefen() - die einzige Tür nach außen
-    selbsttest.ts          Java-Programme mit der Ausgabe, die echtes Java liefern würde
-    inhalte.ts             Prüft die Beispiele der Kapitel (von beiden Selbsttests genutzt)
+    selftest.ts            Java-Programme mit der Ausgabe, die echtes Java liefern würde
+    contents.ts            Prüft die Beispiele der Kapitel (von beiden Selbsttests genutzt)
     extension.ts           Schnittstelle für Bibliotheken, die der Laufzeit Klassen beibringen (Spring)
   spring/                🍃 Teil 8: Spring Boot auf der Java-Laufzeit - kein React, kein DOM
     index.ts               springStart / springRun / springCheck - die Tür nach außen
@@ -199,6 +209,13 @@ src/
     engine.ts              Datenbank zurücksetzen, Anweisungen einzeln ausführen, \d und \dt, Fehler → Zeile
     worker.ts client.ts    PostgreSQL im Web Worker; Warteschlange und 10-s-Abbruch im Browser
     check.ts               Tests der Übungen (Vergleich mit der Musterlösung) und Prüfung der Kapitelbeispiele
+  python/                🐍 Teil 13: echtes CPython (Pyodide) - kein React, kein DOM
+    runner.py              Führt Skript und Tests in einem frischen Namensraum und Ordner aus, übersetzt Fehler
+    engine.ts              Pyodide laden, NumPy bei Bedarf, runner.py aufrufen (Browser und Node)
+    worker.ts client.ts    Python im Web Worker; Warteschlange und Abbruch bei Endlosschleifen
+    anthropic_stub.py      Ersatz für das Paket anthropic: gleiche Aufrufe, simulierte Antworten
+    contents.ts            Prüft die Beispiele der Kapitel
+    wheels/                NumPy als mitgeliefertes Wheel (scripts/update-numpy.mjs)
   claude/                🤖 Teile 10 + 11: Claude-Code-Simulator - kein React, kein DOM
     session.ts             Zustandsmaschine: Shell → Login → Eingabe ⇄ Erlaubnisdialog; Checkpoints, Plan-Modus, -p
     commands.ts            Slash-Commands (/help, /compact, /clear, /usage, /context, /init, /skills, /hooks, /mcp …)
@@ -210,24 +227,24 @@ src/
   main.tsx                 Einstiegspunkt: createRoot, StrictMode, ThemeProvider
   App.tsx                  Layout, Routing über den URL-Hash, Lernfortschritt, Sprachumschalter
   i18n/
-    SpracheContext.tsx     Sprache (de/en) als Context + localStorage, useSprache(), useTexte()
-    texte.ts               Alle Oberflächentexte in beiden Sprachen (typgeprüft)
+    LanguageContext.tsx    Sprache (de/en) als Context + localStorage, useSprache(), useTexte()
+    messages.ts            Alle Oberflächentexte in beiden Sprachen (typgeprüft)
   index.css                Tailwind, Dark Mode, Design-Tokens, Styles für die Editor-Vorschau
   course/
-    kurs.ts                Reihenfolge der Teile, roter Faden (GRUNDLAGEN), alleKapitel
-    teile/                 Ein Teil pro Datei: Kapitel mit Titel, Lernzielen, Suchbegriffen, Komponente
-      typen.ts             Teil, Kapitel, laden() für nachgeladene Kapitel
-    glossar.ts             Glossar-Einträge (zweisprachig, Code Englisch, Kapitel-Links)
-    uebungen/              Zusätzliche gestufte Übungen pro Kapitel, pro Teil nachgeladen
-      typen.ts             Vorhersage | CodeUebung (fehler, ergaenzen, frei)
+    course.ts              Reihenfolge der Teile, roter Faden (GRUNDLAGEN), alleKapitel
+    parts/                 Ein Teil pro Datei: Kapitel mit Titel, Lernzielen, Suchbegriffen, Komponente
+      types.ts             Teil, Kapitel, laden() für nachgeladene Kapitel
+    glossary.ts            Glossar-Einträge (zweisprachig, Code Englisch, Kapitel-Links)
+    exercises/             Zusätzliche gestufte Übungen pro Kapitel, pro Teil nachgeladen
+      types.ts             Vorhersage | CodeUebung (fehler, ergaenzen, frei)
     projekt/
       meta.ts              Die 15 Projektschritte: Titel, Vorwissen, Stichworte
-      schritte/            Einleitung, Anforderungen, Start, Lösung, Tests und Tipps pro Schritt
+      steps/               Einleitung, Anforderungen, Start, Lösung, Tests und Tipps pro Schritt
         code.ts tests.ts   Code-Bausteine der Lösungen und gemeinsame Tests
-        grundlagen.ts hooks.ts fortgeschritten.ts challenge.ts   Schritte 1-5, 6-11, 12-14, 15
-      ProjektSchritt.tsx   Eine Seite für alle Schritte beider Projekte
+        basics.ts hooks.ts advanced.ts challenge.ts              Schritte 1-5, 6-11, 12-14, 15
+      ProjectStep.tsx      Eine Seite für alle Schritte beider Projekte
     apiProject/            Teil 12: meta.ts, code.ts, steps/ und die Anleitung für den eigenen Rechner
-    js/ typescript/ react/ hooks/ praxis/
+    js/ typescript/ react/ hooks/ practice/
       Name.tsx             Kapiteltext Deutsch
       Name.en.tsx          Kapiteltext Englisch
       Name.code.ts         Codebeispiele, Tests und Lösungen - gemeinsam für beide Sprachen
@@ -235,6 +252,8 @@ src/
     backend/             🍃 Teil 8, gleicher Aufbau - Java mit Spring, Dockerfiles, compose.yaml
     sql/                 🐘 Teil 9, gleicher Aufbau - der Code in den .code.ts ist SQL
     claude/              🤖 Teile 10 + 11 als Daten: eine Datei pro Lektion, ClaudeLesson.tsx (geteilte Ansicht)
+    python/              🐍 Teil 13, gleicher Aufbau - der Code in den .code.ts ist Python
+    snippets.ts            Das Codefenster jedes Kurses (Startseite, Kursseite)
     demos/                 Interaktive TypeScript-Demos, von beiden Sprachfassungen genutzt
     playground/            Vorlagen und Bausteine der Playgrounds, eine Datei pro Teil (siehe unten)
   learning/                  Die Lern-Bausteine
@@ -243,33 +262,37 @@ src/
     TryItReact.tsx         Editor für React mit Vorschau
     TryItTest.tsx          Editor für eigene Tests (Vitest + Testing Library)
     TryItJava.tsx          Editor für Java (Teil 7)
-    TryItSql.tsx           SQL-Editor (Teil 9), darüber SqlDatenleiste.tsx mit den Beispieldaten
-    Rahmen.tsx             Was alle Editoren teilen: Rahmen mit Knöpfen, Tipps, Lösung, Konsole, Testergebnisse
+    TryItSql.tsx           SQL-Editor (Teil 9), darüber SqlDataPanel.tsx mit den Beispieldaten
+    TryItPython.tsx        Editor für Python (Teil 13)
+    EditorFrame.tsx        Was alle Editoren teilen: Rahmen mit Knöpfen, Tipps, Lösung, Konsole, Testergebnisse
     editorChecks.ts        Prüfung kurz nach dem letzten Tastendruck, rote Linien unter ganzen Zeilen
-    modi.ts                Alle Modi und Editorsprachen an einer Stelle: Typen, Abzeichen, Hervorhebung, Kommentarzeichen
+    modes.ts               Alle Modi und Editorsprachen an einer Stelle: Typen, Abzeichen, Hervorhebung, Kommentarzeichen
     CodeEditor.tsx         Editor: Textarea über eingefärbtem <pre>, mit Autovervollständigung
-    einfuegen.ts           Code-Bausteine mit passender Einrückung einfügen (Playground)
-    vorschlaege.ts         Vorschläge (console.log, Array-Methoden, Hooks, JSX …) mit Erklärungen
-    hervorheben.tsx        Mini-Syntax-Highlighter
+    insertion.ts           Code-Bausteine mit passender Einrückung einfügen (Playground)
+    suggestions.ts         Vorschläge (console.log, Array-Methoden, Hooks, JSX …) mit Erklärungen
+    highlight.tsx          Mini-Syntax-Highlighter
     jsSandbox.ts         🟨 HTML-Dokument für die JS-Sandbox inkl. Testläufer
-    reactKompilieren.ts  ⚛️  JSX mit sucrase übersetzen und als Komponente ausführen
+    reactCompile.ts      ⚛️  JSX mit sucrase übersetzen und als Komponente ausführen
     CodeBlock.tsx          Statisches Codebeispiel
     Quiz.tsx               Multiple-Choice-Fragen
-    Uebungen.tsx           Einklappbare Übungskarten (Vorhersage oder Editor)
+    Exercises.tsx          Einklappbare Übungskarten (Vorhersage oder Editor)
     Text.tsx               Mini-Syntax für Texte aus Daten: `code`, **fett**, [[kapitel-id]]
-    reactTests.ts          Mini-Testing-Library für React-Übungen
-    quelltext.ts           js`…` / java`…` Tag für Codebeispiele (roh, automatisch ausgerückt)
-  seiten/
-    Startseite.tsx         "Als Nächstes", Lernpfad als Streckenkarte (drei Linien), Nachschlagen
-    KapitelSeite.tsx       Rahmen eines Kapitels: Kopf mit "Baut auf", Inhalt, Übungen, roter Faden
-    Glossar.tsx            Alphabetisches Glossar mit Filter und Sprungmarken
-    ProjektUebersicht.tsx  Zeitleiste der Projektschritte
+    reactTestKit.ts        Mini-Testing-Library für React-Übungen
+    source.ts              js`…` / java`…` Tag für Codebeispiele (roh, automatisch ausgerückt)
+  pages/
+    HomePage.tsx           Nächstes Kapitel und Kurskatalog nach Bereichen
+    CoursePage.tsx         Ein Kurs oder Projekt: Kapitel, Fortschritt, Vorwissen
+    ChapterPage.tsx        Rahmen eines Kapitels: Kopf mit "Baut auf", Lernziele, Inhalt, Übungen
+    ExercisesPage.tsx      Alle Übungen mit Filtern
+    GlossaryPage.tsx       Alphabetisches Glossar mit Filter und Sprungmarken
     Playground.tsx         Freies Programmieren mit Vorlagen und Bausteinen, ein Editor pro Teil
   components/
     Ui.tsx                 Abschnitt, P, Demo, Hinweis, Merke, Button, Eingabe, …
-    Seitenleiste.tsx       Kursnavigation mit einklappbaren Teilen
-    Suche.tsx              Suchdialog (Strg/⌘ + K), komplett per Tastatur bedienbar
-    Verweis.tsx            Links auf Kapitel: <Verweis nr="1.6" />, <KapitelChip id="…" />
+    Header.tsx             Kopfzeile: Kurse, Übungen, Playground, Glossar, Suche, Fortschritt
+    CourseNav.tsx          Kapitel des Kurses neben der Lektion, einklappbar, am Handy als Overlay
+    LessonBar.tsx          Leiste unten: vor, zurück, Kapitel abschließen
+    Search.tsx             Suchdialog (Strg/⌘ + K), komplett per Tastatur bedienbar
+    ChapterLink.tsx        Links auf Kapitel: <Verweis nr="1.6" />, <KapitelChip id="…" />
     ErrorBoundary.tsx      Klassen-Komponente, die Render-Fehler abfängt
   context/
     ThemeContext.tsx       Context + Provider + eigener Hook (Hell/Dunkel)
@@ -382,9 +405,8 @@ erscheinen als Marker im Editor und im Reiter „Probleme“.
 ## Der Playground
 
 Für jeden Teil gibt es einen Editor zum freien Programmieren - ohne Aufgabe und ohne Tests
-(`#/playground/javascript`, `/typescript`, `/react`, `/hooks`, `/praxis`, `/projekt`, `/java`, `/backend`, `/sql`). Erreichbar über
-die Seitenleiste (ein Eintrag oben, gewechselt wird über die Teil-Leiste auf der Seite), die Startseite und einen Hinweis am Ende
-jedes Kapitels. Damit man nicht vor einem leeren Blatt sitzt:
+(`#/playground/javascript`, `/typescript`, `/react`, `/hooks`, `/praxis`, `/projekt`, `/java`, `/backend`, `/sql`, `/python`). Erreichbar über
+die Kopfzeile, die Kursseiten und einen Hinweis am Ende jedes Kapitels; gewechselt wird über die Reiter auf der Seite. Damit man nicht vor einem leeren Blatt sitzt:
 
 - **Vorlagen** ersetzen den ganzen Code durch ein fertiges kleines Programm (Zähler, FizzBuzz, Bankkonto …).
 - **Bausteine** fügen per Klick ein Stück Code ein und führen danach aus. Hat man vorher in den Editor
@@ -403,8 +425,7 @@ ist ein eigener Schritt. Der Code wird wie bei jedem Editor im `localStorage` ge
   (Spring) oder das Abfrageergebnis (SQL). Der erste Reiter ist der wichtigste des jeweiligen Teils:
   bei JavaScript die Konsole, bei React die Vorschau.
 - **Die Bausteine lassen sich einklappen**, dann bleibt nur eine schmale Leiste - mehr Platz für den Code.
-- **Die Navigation ist im Playground standardmäßig eingeklappt** (eine Symbolleiste statt der vollen
-  Seitenleiste) und lässt sich mit einem Klick wieder ausklappen.
+- **Volle Breite**: Im Playground gibt es keine Seitenleiste. Am Handy steht der Editor vor den Bausteinen.
 - **Unten eine Statusleiste**: Sprache, Zeile und Spalte des Cursors, Dauer des letzten Laufs, Minimap-Schalter.
 - **Tasten**: Strg + Enter führt aus, F1 öffnet Monacos Befehlsliste, Strg + K bleibt die Suche der Seite.
 
@@ -598,6 +619,18 @@ Oktober 2026: `/cost` ist ein Alias von `/usage`, gebündelte Skills statt „Sy
 Kontextfenster 1 Mio. Tokens, für harte Verbote Deny-Regeln statt Hooks). Bei Änderungen an Claude Code
 zuerst dort nachsehen.
 
+## Der Python-Teil
+
+- **Echtes Python:** `pyodide` ist exakt festgeschrieben, denn das mitgelieferte NumPy-Wheel passt nur zu dieser
+  Version. `npm test -- wheels` meldet, wenn beides auseinanderläuft; `node scripts/update-numpy.mjs` holt das
+  passende Wheel mit Prüfsumme.
+- **Kein CDN:** `scripts/vite-python.ts` liefert die Laufzeit in Entwicklung und Build von der eigenen Seite aus
+  (`python-<version>/`). Geladen wird sie erst beim ersten Python-Editor.
+- **Jeder Lauf beginnt leer** - frischer Namensraum, leerer Ordner, fester Zufallsstart nur, wo der Code ihn setzt.
+  Endlosschleifen bricht der Worker ab.
+- **Das Paket `anthropic` ist ein Ersatz** (`src/python/anthropic_stub.py`): gleiche Aufrufe und gleiche Fehler wie
+  beim Original, aber simulierte Antworten - ohne Schlüssel, ohne Netzwerk, ohne Kosten. Die Kapitel sagen das dazu.
+
 ## Zweisprachigkeit
 
 - **Oberfläche:** Texte stehen in `src/i18n/messages.ts`. Der Typ des englischen Objekts wird aus dem
@@ -625,7 +658,7 @@ zuerst dort nachsehen.
    `Komponente: { de: laden(() => import('../<teil>/MeinKapitel'), 'MeinKapitel'), en: laden(() => import('../<teil>/MeinKapitel.en'), 'MeinKapitel') }`.
    Was das Kapitel voraussetzt, steht zentral in `GRUNDLAGEN` in `src/course/course.ts`.
 
-Navigation, Startseite, Nummerierung und Fortschritt ergeben sich automatisch. Die `id` jedes
+Kursseite, Katalog, Navigation, Nummerierung und Fortschritt ergeben sich automatisch. Die `id` jedes
 `TryIt` muss kursweit eindeutig sein.
 
 **Tipps einer Übung** stehen wie Code und Tests nur einmal in der `.code.ts` (`tipps: { de: […], en: […] }`),
@@ -653,3 +686,8 @@ nicht starten, stehen mit Begründung in `SPRING_EXPECTED_FAILURES` (`src/spring
 Für ein Kapitel aus **Teil 9** an jedes `<TryIt>` `modus="sql"` schreiben und im `.code.ts` den Tag
 `sql\`…\`` verwenden. Beispiele, die absichtlich einen Fehler zeigen, stehen mit Begründung in
 `SQL_EXPECTED_FAILURES` (`src/sql/check.ts`).
+
+Für ein Kapitel aus **Teil 13** an jedes `<TryIt>` `mode="python"` schreiben und im `.code.ts` den Tag `python\`…\``
+verwenden. `npm test -- python` führt alle Beispiele aus.
+
+Ein **neuer Kurs** braucht außerdem ein Codefenster in `src/course/snippets.ts` - der Integritätstest meldet, wenn es fehlt.

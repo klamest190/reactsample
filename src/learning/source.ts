@@ -49,3 +49,6 @@ export const properties = js
 
 /** Part 9: SQL scripts - the same function, the name says what is inside. */
 export const sql = js
+
+/** Part 13: Python programs. */
+export const python = js

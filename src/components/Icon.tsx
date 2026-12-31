@@ -1,10 +1,10 @@
-import { BEREICH_STIL, bereichVon, TEIL_STIL } from './partStyle'
+import { TEIL_STIL } from './partStyle'
 
 /**
  * Schlichte Linien-Icons als Inline-SVG (Stil wie Lucide), ohne Bibliothek.
  * Sie übernehmen die Textfarbe (stroke="currentColor") und sehen auf jedem System gleich aus.
  *
- * Die Aufteilung im Projekt: SVG für die gesamte Oberfläche (Kopfzeile, Seitenleiste,
+ * Die Aufteilung im Projekt: SVG für die gesamte Oberfläche (Kopfzeile, Kursinhalt,
  * Überschriften, Knöpfe, Zustände), Emoji nur im Kursinhalt selbst.
  * Emoji rendert jedes System anders (Windows flach, macOS glänzend) - in der
  * Oberfläche wirkt das uneinheitlich, im Fließtext eines Kapitels stört es nicht.
@@ -345,21 +345,18 @@ export function Logo({ className = 'size-8' }: { className?: string }) {
   )
 }
 
-/** Farbiges Symbol eines Kursteils - überall dieselbe Kachel (Seitenleiste, Startseite, Kapitelkopf, Playground). */
-export function TeilSymbol({ teil, groesse = 'normal' }: { teil: string; groesse?: 'klein' | 'normal' | 'gross' }) {
+/** The sign of a course - the same neutral tile everywhere. `onDark`: on the navy band, whatever the colour scheme. */
+export function TeilSymbol({ teil, groesse = 'normal', onDark = false }: { teil: string; groesse?: 'klein' | 'normal' | 'gross'; onDark?: boolean }) {
   const stil = TEIL_STIL[teil] ?? TEIL_STIL.javascript
-  const farbe = BEREICH_STIL[bereichVon(teil)].kachel
-  // [Kachel, Icon, Kürzel]
+  // [tile, icon, abbreviation]
   const masse = {
     klein: ['size-5 rounded-[5px]', 'size-3', 'text-[8.5px]'],
-    normal: ['size-6 rounded-md', 'size-3.5', 'text-[10px]'],
-    gross: ['size-9 rounded-lg', 'size-5', 'text-[13px]'],
+    normal: ['size-7 rounded-md', 'size-4', 'text-[11px]'],
+    gross: ['size-11 rounded-lg', 'size-6', 'text-base'],
   }[groesse]
+  const farbe = onDark ? 'bg-slate-800 text-slate-100' : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100'
   return (
-    <span
-      aria-hidden
-      className={`flex shrink-0 items-center justify-center ring-1 ring-inset ${masse[0]} ${farbe}`}
-    >
+    <span aria-hidden className={`flex shrink-0 items-center justify-center ${masse[0]} ${farbe}`}>
       {stil.kuerzel ? (
         <span className={`leading-none font-extrabold tracking-tight ${masse[2]}`}>{stil.kuerzel}</span>
       ) : (

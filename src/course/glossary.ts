@@ -1,6 +1,6 @@
 import type { Zweisprachig } from '../i18n/LanguageContext'
 import type { HighlightMode } from '../learning/highlight'
-import { js, sql } from '../learning/source'
+import { js, python, sql } from '../learning/source'
 
 /**
  * Glossar: kurze Erklärungen mit Link auf die Kapitel, in denen der Begriff ausführlich vorkommt.
@@ -1190,5 +1190,203 @@ numbers.add(5);        // int → Integer`,
     code: sql`SELECT name, rank() OVER (PARTITION BY category ORDER BY price DESC) FROM products;`,
     sprache: 'sql',
     kapitel: ['sql-profi'],
+  },
+  {
+    id: 'python-indentation',
+    begriff: 'Indentation',
+    deutsch: 'Einrückung',
+    erklaerung: {
+      de: 'Die Leerzeichen am Zeilenanfang. In Python bestimmen sie, welche Zeilen zu einem Block gehören - statt geschweifter Klammern.',
+      en: 'The spaces at the start of a line. In Python they decide which lines belong to a block - instead of braces.',
+    },
+    code: python`
+      if ready:
+          start()
+    `,
+    sprache: 'python',
+    kapitel: ['python-start', 'python-kontrollfluss'],
+  },
+  {
+    id: 'traceback',
+    begriff: 'Traceback',
+    erklaerung: {
+      de: 'Die Fehlermeldung von Python mit dem Weg durch alle Aufrufe. Man liest sie **von unten nach oben**: erst was passiert ist, dann wo.',
+      en: 'Python’s error message with the path through all calls. Read it **from bottom to top**: first what happened, then where.',
+    },
+    kapitel: ['python-start'],
+  },
+  {
+    id: 'virtual-environment',
+    begriff: 'Virtual environment',
+    deutsch: 'Virtuelle Umgebung',
+    erklaerung: {
+      de: 'Ein Ordner mit den Paketen **eines** Projekts, meist `.venv`. So stören sich verschiedene Versionen nicht.',
+      en: 'A folder with the packages of **one** project, usually `.venv`. That way different versions do not get in each other’s way.',
+    },
+    code: python`python3 -m venv .venv`,
+    sprache: 'python',
+    kapitel: ['python-start', 'python-dateien'],
+  },
+  {
+    id: 'comprehension',
+    begriff: 'Comprehension',
+    erklaerung: {
+      de: 'Baut in einer Zeile eine neue Liste (oder ein Dictionary oder Set) aus vorhandenen Werten - mit Umformung und Filter.',
+      en: 'Builds a new list (or dictionary or set) from existing values in one line - with a transformation and a filter.',
+    },
+    code: python`[n * n for n in numbers if n > 0]`,
+    sprache: 'python',
+    kapitel: ['python-listen', 'python-dicts'],
+  },
+  {
+    id: 'tuple',
+    begriff: 'Tuple',
+    deutsch: 'Tupel',
+    erklaerung: {
+      de: 'Eine feste, unveränderliche Folge von Werten. Ideal für Dinge, die zusammengehören, und für mehrere Rückgabewerte.',
+      en: 'A fixed, unchangeable sequence of values. Ideal for things that belong together and for several return values.',
+    },
+    code: python`x, y = (3, 4)`,
+    sprache: 'python',
+    kapitel: ['python-listen'],
+  },
+  {
+    id: 'dictionary',
+    begriff: 'Dictionary',
+    erklaerung: {
+      de: 'Ordnet Schlüsseln Werte zu - Pythons Gegenstück zu Objekten in JavaScript und `HashMap` in Java.',
+      en: 'Maps keys to values - Python’s counterpart to objects in JavaScript and `HashMap` in Java.',
+    },
+    code: python`user = {"name": "Ada"}`,
+    sprache: 'python',
+    kapitel: ['python-dicts'],
+  },
+  {
+    id: 'numpy-array',
+    begriff: 'Array (NumPy)',
+    erklaerung: {
+      de: 'Zahlen eines Typs in einer oder mehreren Dimensionen. Rechnungen gelten für alle Elemente auf einmal.',
+      en: 'Numbers of one type in one or more dimensions. Calculations apply to all elements at once.',
+    },
+    code: python`np.array([1, 2, 3]) * 10`,
+    sprache: 'python',
+    kapitel: ['python-numpy'],
+  },
+  {
+    id: 'feature-label',
+    begriff: 'Feature & label',
+    deutsch: 'Merkmal & Zielwert',
+    erklaerung: {
+      de: 'Features sind die Eingaben eines Modells (`X`), das Label ist die Antwort, die es vorhersagen soll (`y`).',
+      en: 'Features are the inputs of a model (`X`), the label is the answer it should predict (`y`).',
+    },
+    kapitel: ['python-daten'],
+  },
+  {
+    id: 'loss',
+    begriff: 'Loss',
+    deutsch: 'Verlust',
+    erklaerung: {
+      de: 'Eine Zahl dafür, wie falsch ein Modell liegt. Training heißt, sie zu verkleinern.',
+      en: 'A number for how wrong a model is. Training means making it smaller.',
+    },
+    kapitel: ['python-ml', 'python-netz'],
+  },
+  {
+    id: 'gradient-descent',
+    begriff: 'Gradient descent',
+    deutsch: 'Gradientenabstieg',
+    erklaerung: {
+      de: 'Verändert die Parameter eines Modells in kleinen Schritten in die Richtung, in der der Verlust sinkt. Die Lernrate bestimmt die Schrittweite.',
+      en: 'Changes the parameters of a model in small steps in the direction in which the loss goes down. The learning rate sets the step size.',
+    },
+    code: python`w -= learning_rate * gradient`,
+    sprache: 'python',
+    kapitel: ['python-ml', 'python-netz'],
+  },
+  {
+    id: 'overfitting',
+    begriff: 'Overfitting',
+    deutsch: 'Überanpassung',
+    erklaerung: {
+      de: 'Das Modell hat die Trainingsdaten auswendig gelernt und versagt bei neuen. Erkennbar am Abstand zwischen Trainings- und Testergebnis.',
+      en: 'The model has memorized the training data and fails on new data. You recognize it by the gap between the training and test results.',
+    },
+    kapitel: ['python-ml'],
+  },
+  {
+    id: 'neural-network',
+    begriff: 'Neural network',
+    deutsch: 'Neuronales Netz',
+    erklaerung: {
+      de: 'Schichten aus gewichteten Summen mit einer Aktivierungsfunktion dazwischen. Die Gewichte werden gelernt.',
+      en: 'Layers of weighted sums with an activation function in between. The weights are learned.',
+    },
+    kapitel: ['python-netz'],
+  },
+  {
+    id: 'token',
+    begriff: 'Token',
+    erklaerung: {
+      de: 'Ein Wortstück, die kleinste Einheit eines Sprachmodells. Länge, Limits und Kosten werden in Tokens gemessen.',
+      en: 'A piece of a word, the smallest unit of a language model. Length, limits and cost are measured in tokens.',
+    },
+    kapitel: ['python-sprachmodelle', 'python-llm-api'],
+  },
+  {
+    id: 'embedding',
+    begriff: 'Embedding',
+    erklaerung: {
+      de: 'Eine Liste von Zahlen, die für die Bedeutung eines Textes steht. Ähnliche Texte haben ähnliche Embeddings.',
+      en: 'A list of numbers that stands for the meaning of a text. Similar texts have similar embeddings.',
+    },
+    kapitel: ['python-sprachmodelle', 'python-agent'],
+  },
+  {
+    id: 'hallucination',
+    begriff: 'Hallucination',
+    deutsch: 'Halluzination',
+    erklaerung: {
+      de: 'Eine überzeugend klingende, aber falsche Aussage eines Sprachmodells. Quellen im Kontext und Prüfungen verringern das Risiko.',
+      en: 'A convincing but false statement by a language model. Sources in the context and checks reduce the risk.',
+    },
+    kapitel: ['python-sprachmodelle', 'python-agent'],
+  },
+  {
+    id: 'system-prompt',
+    begriff: 'System prompt',
+    erklaerung: {
+      de: 'Anweisung an ein Sprachmodell, die für das ganze Gespräch gilt: Rolle, Regeln und Form der Antworten.',
+      en: 'An instruction to a language model that applies to the whole conversation: role, rules and form of the answers.',
+    },
+    kapitel: ['python-llm-api'],
+  },
+  {
+    id: 'rag',
+    begriff: 'RAG',
+    erklaerung: {
+      de: 'Retrieval-Augmented Generation: erst passende Texte suchen, dann mit ihnen im Kontext antworten lassen.',
+      en: 'Retrieval-augmented generation: first find matching texts, then let the model answer with them in its context.',
+    },
+    kapitel: ['python-agent'],
+  },
+  {
+    id: 'tool-use',
+    begriff: 'Tool use',
+    deutsch: 'Werkzeugnutzung',
+    erklaerung: {
+      de: 'Ein Sprachmodell bittet um einen Funktionsaufruf, dein Programm führt ihn aus und schickt das Ergebnis zurück. In einer Schleife wird daraus ein Agent.',
+      en: 'A language model asks for a function call, your program runs it and sends back the result. In a loop, this becomes an agent.',
+    },
+    kapitel: ['python-agent'],
+  },
+  {
+    id: 'prompt-injection',
+    begriff: 'Prompt injection',
+    erklaerung: {
+      de: 'Anweisungen, die in gelesenen Daten versteckt sind und ein Modell umlenken sollen. Dagegen helfen begrenzte Rechte und Bestätigungen.',
+      en: 'Instructions hidden in data the model reads, meant to redirect it. Limited permissions and confirmations help against it.',
+    },
+    kapitel: ['python-agent'],
   },
 ]

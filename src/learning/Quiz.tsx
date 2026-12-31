@@ -43,7 +43,7 @@ export function Quiz({ questions }: { questions: Question[] }) {
   }
 
   return (
-    <div className={`${KARTE} space-y-4 p-4 shadow-sm`}>
+    <div className={`${KARTE} space-y-6 p-5`}>
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 font-semibold">
           <Icon name="frage" className="size-4.5 text-brand-600 dark:text-brand-400" />
@@ -87,10 +87,10 @@ export function Quiz({ questions }: { questions: Question[] }) {
                       next[fi] = ai
                       remember(next)
                     }}
-                    className={`rounded-lg border px-3 py-2 text-left text-sm wrap-anywhere transition ${style}`}
+                    className={`rounded-lg border px-3 py-2.5 text-left text-sm wrap-anywhere transition ${style}`}
                   >
-                    {revealed && isCorrect && '✓ '}
-                    {revealed && isSelected && !isCorrect && '✗ '}
+                    {revealed && isCorrect && <Icon name="haken" className="mr-1.5 inline size-3.5 text-emerald-700 dark:text-emerald-400" />}
+                    {revealed && isSelected && !isCorrect && <Icon name="kreuz" className="mr-1.5 inline size-3.5 text-rose-700 dark:text-rose-400" />}
                     {answer}
                   </button>
                 )

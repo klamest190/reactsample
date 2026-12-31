@@ -28,7 +28,7 @@ const chapterSources = import.meta.glob<string>(['../course/**/*.tsx', '!../cour
   import: 'default',
   eager: true,
 })
-const exerciseModules = import.meta.glob<{ exercises: UebungsSammlung }>('../course/exercises/{js,ts,react,hooks,practice,java,backend,sql}.ts', { eager: true })
+const exerciseModules = import.meta.glob<{ exercises: UebungsSammlung }>('../course/exercises/{js,ts,react,hooks,practice,java,backend,sql,python}.ts', { eager: true })
 
 function collectJobs(): Job[] {
   const modi: Map<string, Mode> = tryItUsages(Object.values(chapterSources))
@@ -58,7 +58,7 @@ function collectJobs(): Job[] {
           id: u.id,
           location,
           check: () =>
-            u.mode === 'ts' || u.mode === 'spring' || u.mode === 'dockerfile' || u.mode === 'compose' || u.mode === 'sql'
+            u.mode === 'ts' || u.mode === 'spring' || u.mode === 'dockerfile' || u.mode === 'compose' || u.mode === 'sql' || u.mode === 'python'
               ? checkExample(u, { mode: u.mode, typed: false, preview: false }, { id: u.id })
               : u.tests?.length
               ? uebungPruefen(u.mode, u.code, u.solution, u.tests as Test[] | ReactTest[], u.setup)

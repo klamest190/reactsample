@@ -21,6 +21,12 @@ import { focusableWhenScrolling } from './scrollFocus'
 export const KARTE =
   'rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
 
+/** Width and side margins of every page that is not a lesson. */
+export const PAGE = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8'
+
+/** The navy band at the top of the start page and the course pages - navy in both colour schemes. */
+export const BAND = 'bg-slate-900 text-white'
+
 /** Fokusring für Elemente, die den Standardring aus index.css überschreiben müssen. */
 export const FOKUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
@@ -35,7 +41,6 @@ export const TOUCH_TARGET = 'relative pointer-coarse:after:absolute pointer-coar
  * Spalte, die neben dem Inhalt am Kopf klebt und selbst scrollt.
  * 5rem Abstand = Kopfzeile, 6rem Höhenabzug = Kopfzeile + Luft unten.
  */
-export const KLEBT_MD = 'md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto'
 export const KLEBT_LG = 'lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)]'
 
 /**
@@ -63,7 +68,7 @@ export function Abschnitt({
       {/* tabIndex -1: die Überschrift ist kein Tabstopp, kann aber Sprungziel sein. */}
       <h2
         tabIndex={-1}
-        className="border-b border-slate-200 pb-2 text-xl font-semibold tracking-tight outline-none dark:border-slate-800"
+        className="text-2xl font-bold tracking-tight text-balance outline-none"
       >
         {titel}
       </h2>
@@ -92,7 +97,7 @@ export function Liste({ children }: { children: ReactNode }) {
 export function Demo({ titel, children }: { titel?: string; children: ReactNode }) {
   const t = useTexte()
   return (
-    <div className={`${KARTE} p-4 shadow-sm`}>
+    <div className={`${KARTE} p-4`}>
       <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
         {/* Grüner Punkt: hier läuft echter Code, kein Bild. Still - Dauerbewegung lenkt vom Lesen ab. */}
         <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
@@ -195,7 +200,7 @@ export function Hinweis({
 export function Merke({ punkte }: { punkte: ReactNode[] }) {
   const t = useTexte()
   return (
-    <div className="rounded-xl border-l-4 border-brand-500 bg-brand-50 px-5 py-4 dark:bg-brand-700/15">
+    <div className="rounded-xl border border-brand-200 bg-brand-50 px-5 py-4 dark:border-brand-900 dark:bg-brand-950/50">
       <h3 className="mb-2 flex items-center gap-2 font-semibold">
         <Icon name="stern" className="size-4 text-brand-600 dark:text-brand-400" />
         {t.dasWichtigste}
@@ -216,24 +221,26 @@ export function Merke({ punkte }: { punkte: ReactNode[] }) {
  * `ButtonHTMLAttributes<HTMLButtonElement>` liefert die Typen dafür,
  * Rest-Spread `{...rest}` gibt sie ans DOM-Element weiter.
  */
-type Variante = 'primaer' | 'sekundaer' | 'gefahr'
+type Variante = 'primaer' | 'sekundaer' | 'dunkel' | 'gefahr'
 type Groesse = 'normal' | 'gross'
 
 /** Klassen für Button und ButtonLink - beide sehen gleich aus, nur das Element unterscheidet sich. */
 function knopfKlassen(variante: Variante, groesse: Groesse, className: string) {
   const basis =
-    'inline-flex items-center gap-1.5 rounded-lg font-medium transition ' +
+    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition ' +
     `disabled:cursor-not-allowed disabled:opacity-50 ${FOKUS}`
 
   const groessen = {
-    normal: 'px-3 py-1.5 text-sm',
-    gross: 'px-4 py-2 text-base',
+    normal: 'min-h-9 px-3 py-1.5 text-sm pointer-coarse:min-h-11',
+    gross: 'min-h-11 px-5 py-2 text-base',
   }
 
   const varianten = {
     primaer: 'bg-brand-600 text-white hover:bg-brand-700',
     sekundaer:
       'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+    // Second button on the navy band.
+    dunkel: 'border border-slate-600 text-white hover:border-slate-400 hover:bg-slate-800',
     gefahr: 'bg-rose-600 text-white hover:bg-rose-700',
   }
 

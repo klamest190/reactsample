@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Icon } from '../components/Icon'
-import { Eingabe } from '../components/Ui'
+import { Eingabe, PAGE } from '../components/Ui'
 import { KapitelChip } from '../components/ChapterLink'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
 import { glossar } from '../course/glossary'
@@ -34,14 +33,9 @@ export function Glossar({ ziel }: { ziel?: string }) {
   }, [ziel])
 
   return (
-    <div className="space-y-6">
+    <div className={`${PAGE} space-y-6 py-10`}>
       <header className="space-y-3">
-        <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/20">
-            <Icon name="buch" className="size-5" />
-          </span>
-          {t.glossarTitel}
-        </h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t.glossarTitel}</h1>
         <p className="max-w-3xl text-slate-600 dark:text-slate-400">{t.glossarText}</p>
         <Eingabe
           type="search"
@@ -49,7 +43,7 @@ export function Glossar({ ziel }: { ziel?: string }) {
           onChange={(e) => setFilter(e.target.value)}
           placeholder={t.glossarFilter}
           aria-label={t.glossarFilter}
-          className="max-w-md bg-white dark:bg-slate-900"
+          className="min-h-11 max-w-md bg-white dark:bg-slate-900"
         />
         {!suche && (
           <nav className="flex flex-wrap gap-1 text-sm" aria-label="A–Z">

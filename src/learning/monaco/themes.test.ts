@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DARK, LIGHT, type ThemeColors } from './themes'
+import { DARK, type ThemeColors } from './themes'
 
 /**
  * `e2e:pages` runs axe-core over every page and Monaco's DOM is not excluded, so the
@@ -33,13 +33,12 @@ export function contrast(a: string, b: string): number {
 /** Everything that is rendered as text and therefore measured by axe. */
 const TEXT_TOKENS = ['foreground', 'comment', 'string', 'keyword', 'number', 'tag', 'fn', 'type', 'lineNumber'] as const
 
-describe('contrast of the editor themes', () => {
+describe('contrast of the editor theme', () => {
   it('knows how to measure - black on white is 21:1', () => {
     expect(contrast('000000', 'FFFFFF')).toBeCloseTo(21, 0)
   })
 
   describe.each([
-    ['light', LIGHT],
     ['dark', DARK],
   ])('%s', (_name, colors: ThemeColors) => {
     it.each(TEXT_TOKENS)('%s reaches AA on the normal background', (token) => {

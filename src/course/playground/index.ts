@@ -4,6 +4,7 @@ import { javaPlayground } from './java'
 import { jsPlayground } from './js'
 import { praxisPlayground } from './practice'
 import { projektPlayground } from './project'
+import { pythonPlayground } from './python'
 import { reactPlayground } from './react'
 import { sqlPlayground } from './sql'
 import { tsPlayground } from './ts'
@@ -20,4 +21,5 @@ export const playgrounds: PlaygroundDaten[] = [
   javaPlayground,
   backendPlayground,
   sqlPlayground,
+  pythonPlayground,
 ]

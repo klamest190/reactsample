@@ -1,25 +1,21 @@
 import type * as Monaco from 'monaco-editor'
 
 /**
- * Two Monaco themes matching the page's colour scheme.
+ * The Monaco theme: navy like every code pane of the app, in both colour schemes of the page.
  *
  * The colours are the same ones the own highlighter uses (COLORS in highlight.tsx), only
- * as hex instead of Tailwind classes: the `-700` steps on white, the `-300`/`-400` steps
- * on slate-900. That is not a matter of taste but a requirement - `npm run e2e:pages`
+ * as hex instead of Tailwind classes: the `-300`/`-400` steps on slate-900. That is not a matter of taste but a requirement - `npm run e2e:pages`
  * runs axe-core over every page and Monaco's DOM is not excluded, so its text has to
  * reach 4.5:1 (CLAUDE.md, "Kontrast").
  *
- * The background has to match the surface the editor sits on (EditorFrame:
- * `bg-white dark:bg-slate-900`), otherwise axe measures against the wrong base.
+ * The background has to match the surface the editor sits on (`bg-slate-900`), otherwise axe measures against the wrong base.
  *
  * The values are computed against the *worst* background, the highlighted active line -
  * not against the normal surface. Otherwise the line under the cursor is exactly the one
  * that fails the check. `themes.test.ts` keeps that honest.
  */
 
-/** Name of the light theme - passed to Monaco, never translated. */
-export const THEME_LIGHT = 'lernpfad-light'
-/** Name of the dark theme. */
+/** Name of the theme - passed to Monaco, never translated. */
 export const THEME_DARK = 'lernpfad-dark'
 
 export type ThemeColors = {
@@ -36,22 +32,6 @@ export type ThemeColors = {
   lineNumberActive: string
   selection: string
   activeLine: string
-}
-
-export const LIGHT: ThemeColors = {
-  foreground: '0F172A', // slate-900
-  background: 'FFFFFF',
-  comment: '475569', // slate-600
-  string: '065F46', // emerald-800
-  keyword: '6D28D9', // violet-700
-  number: '92400E', // amber-800
-  tag: 'BE123C', // rose-700
-  fn: '0369A1', // sky-700
-  type: '0F766E', // teal-700
-  lineNumber: '475569', // slate-600 - axe counts line numbers as text
-  lineNumberActive: '0F172A', // slate-900
-  selection: 'BFDBFE', // blue-200
-  activeLine: 'F8FAFC', // slate-50 - lighter than slate-100, which would break the contrast
 }
 
 export const DARK: ThemeColors = {
@@ -124,8 +104,7 @@ function uiColors(colors: ThemeColors): Record<string, string> {
   }
 }
 
-/** Register both themes - once per Monaco instance. */
+/** Register the theme - once per Monaco instance. */
 export function registerThemes(monaco: typeof Monaco) {
-  monaco.editor.defineTheme(THEME_LIGHT, { base: 'vs', inherit: true, rules: rules(LIGHT), colors: uiColors(LIGHT) })
   monaco.editor.defineTheme(THEME_DARK, { base: 'vs-dark', inherit: true, rules: rules(DARK), colors: uiColors(DARK) })
 }

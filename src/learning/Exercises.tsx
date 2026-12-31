@@ -1,11 +1,13 @@
-import { use, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
+import { LevelBadge } from '../components/LevelBadge'
+import { ProgressMark } from '../components/ProgressMark'
 import { Aufklapppfeil, KARTE } from '../components/Ui'
 import { useFortschritt } from '../context/ProgressContext'
 import { Verweis } from '../components/ChapterLink'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
 import { uebungenFuer } from '../course/exercises'
-import type { CodeUebung, Stufe, Uebung, Vorhersage } from '../course/exercises/types'
+import type { CodeUebung, Uebung, Vorhersage } from '../course/exercises/types'
 import { CodeBlock } from './CodeBlock'
 import { Text } from './Text'
 import { TryIt, type TryItProps } from './TryIt'
@@ -16,78 +18,70 @@ import { TryIt, type TryItProps } from './TryIt'
  * wenn man eine Übung wirklich öffnet.
  */
 
-const LEVEL_STYLE: Record<Stufe, string> = {
-  vorhersage: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
-  fehler: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
-  ergaenzen: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-  frei: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-}
-
-export function ExercisesSection({ chapterId }: { chapterId: string }) {
+export function ExercisesSection({ chapterId, target }: { chapterId: string; target?: string }) {
   const list = use(uebungenFuer(chapterId))
   const t = useTexte()
   const { uebungen: exercises } = useFortschritt()
   if (list.length === 0) return null
 
-  // Vorhersage-Aufgaben haben keine Tests, also auch kein „gelöst“ - sie zählen nicht mit.
-  const gradable = list.filter((u) => u.stufe !== 'vorhersage')
-  const solved = gradable.filter((u) => exercises.includes('uebung-' + u.id)).length
+  const solved = list.filter((u) => exercises.includes('uebung-' + u.id)).length
 
   return (
     <section className="space-y-3" aria-labelledby="uebungen-titel">
       <div>
-        <h2 id="uebungen-titel" className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2 text-xl font-semibold tracking-tight dark:border-slate-800">
-          <span className="flex items-center gap-2">
-            <Icon name="hantel" className="size-5 text-brand-600 dark:text-brand-400" />
-            {t.uebungenTitel}
+        <h2 id="uebungen-titel" className="flex flex-wrap items-baseline justify-between gap-2 text-2xl font-bold tracking-tight">
+          {t.uebungenTitel}
+          <span className="text-sm font-normal text-slate-500 tabular-nums dark:text-slate-400">
+            {t.uebungenGeloest(solved, list.length)}
           </span>
-          {gradable.length > 0 && (
-            <span className="text-sm font-normal text-slate-500 tabular-nums dark:text-slate-400">
-              {t.uebungenGeloest(solved, gradable.length)}
-            </span>
-          )}
         </h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t.uebungenText}</p>
       </div>
       <div className="space-y-2">
-        {list.map((exercise, i) => (
-          <ExerciseCard key={exercise.id} exercise={exercise} number={i + 1} />
+        {list.map((exercise) => (
+          <ExerciseCard key={exercise.id} exercise={exercise} isTarget={target === 'uebung-' + exercise.id} />
         ))}
       </div>
     </section>
   )
 }
 
-function ExerciseCard({ exercise, number }: { exercise: Uebung; number: number }) {
+function ExerciseCard({ exercise, isTarget }: { exercise: Uebung; isTarget: boolean }) {
   const { sprache: language } = useSprache()
   const t = useTexte()
   const { uebungen: exercises } = useFortschritt()
-  const [open, setOpen] = useState(false)
+  // Opened by a link from the exercise list (#/js-arrays/uebung-…), until someone toggles it.
+  const [choice, setChoice] = useState<boolean | null>(null)
+  const open = choice ?? isTarget
+  const card = useRef<HTMLDivElement>(null)
+  // The chapter above may still be loading - ChapterPage scrolls here again once it stands.
+  useEffect(() => {
+    if (!isTarget) return
+    card.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    card.current?.querySelector('button')?.focus({ preventScroll: true })
+  }, [isTarget])
   const isSolved = exercises.includes('uebung-' + exercise.id)
 
   return (
-    <div className={`${KARTE} overflow-hidden`} data-exercise={exercise.id}>
+    <div ref={card} id={'uebung-' + exercise.id} className={`${KARTE} scroll-mt-20 overflow-clip`} data-exercise={exercise.id}>
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setChoice(!open)}
         aria-expanded={open}
         className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
       >
-        <span className="w-5 shrink-0 text-sm text-slate-500 tabular-nums dark:text-slate-400">{number}</span>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold ${LEVEL_STYLE[exercise.stufe]}`}>
-          {t.stufen[exercise.stufe]}
+        <ProgressMark state={isSolved ? 'done' : 'open'} />
+        <span className="min-w-0 flex-1 font-medium">
+          {exercise.titel[language]}
+          {isSolved && <span className="sr-only"> ({t.uebungGeloestKurz})</span>}
         </span>
-        <span className="min-w-0 flex-1 font-medium">{exercise.titel[language]}</span>
-        {isSolved && (
-          <span className="shrink-0 text-emerald-500">
-            <Icon name="haken" className="size-4" />
-            <span className="sr-only">{t.uebungGeloestKurz}</span>
-          </span>
-        )}
         {exercise.wiederholung && (
           <span className="hidden shrink-0 text-xs text-slate-500 sm:inline dark:text-slate-400">
             {t.wiederholung}
           </span>
         )}
+        <span className="max-sm:hidden">
+          <LevelBadge level={exercise.stufe} />
+        </span>
         <Aufklapppfeil offen={open} />
       </button>
 
@@ -128,6 +122,7 @@ function ExerciseEditor({ exercise }: { exercise: CodeUebung }) {
 function PredictionTask({ exercise }: { exercise: Vorhersage }) {
   const { sprache: language } = useSprache()
   const t = useTexte()
+  const { uebungGeloest: markSolved } = useFortschritt()
   const [selected, setSelected] = useState<number | null>(null)
   const isCode = Array.isArray(exercise.antworten)
   const answers = Array.isArray(exercise.antworten) ? exercise.antworten : exercise.antworten[language]
@@ -152,12 +147,16 @@ function PredictionTask({ exercise }: { exercise: Vorhersage }) {
             <button
               key={i}
               disabled={revealed}
-              onClick={() => setSelected(i)}
+              onClick={() => {
+                setSelected(i)
+                // There are no tests here - the right prediction is what solves the exercise.
+                if (i === exercise.richtig) markSolved('uebung-' + exercise.id)
+              }}
               // Sprachneutrale Antworten sind Code-Ausgaben (monospace), übersetzte sind Fließtext.
               className={`min-w-0 rounded-lg border px-3 py-2 text-left text-sm wrap-anywhere transition ${isCode ? 'font-mono' : ''} ${style}`}
             >
-              {revealed && i === exercise.richtig && '✓ '}
-              {revealed && i === selected && i !== exercise.richtig && '✗ '}
+              {revealed && i === exercise.richtig && <Icon name="haken" className="mr-1.5 inline size-3.5 text-emerald-700 dark:text-emerald-400" />}
+              {revealed && i === selected && i !== exercise.richtig && <Icon name="kreuz" className="mr-1.5 inline size-3.5 text-rose-700 dark:text-rose-400" />}
               {answer}
             </button>
           )

@@ -13,6 +13,7 @@ const LADER: Record<string, () => Promise<{ exercises: UebungsSammlung }>> = {
   spring: () => import('./backend'),
   docker: () => import('./backend'),
   sql: () => import('./sql'),
+  python: () => import('./python'),
   react: () => import('./react'),
   hooks: () => import('./hooks'),
   praxis: () => import('./practice'),
@@ -29,4 +30,16 @@ export function uebungenFuer(kapitelId: string): Promise<Uebung[]> {
     cache.set(kapitelId, promise)
   }
   return promise
+}
+
+export type ExerciseWithChapter = { chapterId: string; exercise: Uebung }
+
+let all: Promise<ExerciseWithChapter[]> | undefined
+
+/** Every extra exercise of the course in chapter order - for the exercise list. Loads all collections. */
+export function allExercises(chapterIds: string[]): Promise<ExerciseWithChapter[]> {
+  all ??= Promise.all(chapterIds.map(async (chapterId) => (await uebungenFuer(chapterId)).map((exercise) => ({ chapterId, exercise })))).then(
+    (lists) => lists.flat(),
+  )
+  return all
 }

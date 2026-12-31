@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vitest/config'
+import { pythonRuntime } from './scripts/vite-python.ts'
 
 // Vite-Konfiguration.
 // - plugin-react: JSX-Transform + Fast Refresh (Hot Reload im Browser)
@@ -9,14 +10,16 @@ import { defineConfig } from 'vitest/config'
 // - worker.format 'es': Die Typprüfung (src/learning/typeCheck.worker.ts) ist ein ES-Modul-Worker.
 // - optimizeDeps.exclude: PGlite (PostgreSQL für Teil 9, src/sql/worker.ts) findet seine
 //   .wasm- und .data-Dateien über import.meta.url - das Vorbündeln im Dev-Server würde die Pfade brechen.
+//   The same goes for Pyodide (Python for part 13, src/python/worker.ts).
+// - pythonRuntime: serves Python and NumPy from this site instead of a CDN (scripts/vite-python.ts).
 // - test: Vitest in three projects
 //     unit     pure logic in Node            src/**/*.test.ts
 //     dom      hooks and components (jsdom)  src/**/*.test.tsx
-//     content  every course example on the runtimes of parts 7-9 (Java, Spring, Docker, PostgreSQL)
+//     content  every course example on the runtimes of parts 7-9 and 13 (Java, Spring, Docker, PostgreSQL, Python)
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), pythonRuntime()],
   worker: { format: 'es' },
-  optimizeDeps: { exclude: ['@electric-sql/pglite'] },
+  optimizeDeps: { exclude: ['@electric-sql/pglite', 'pyodide'] },
   test: {
     projects: [
       {
@@ -33,7 +36,7 @@ export default defineConfig({
           name: 'content',
           environment: 'node',
           include: ['src/**/*.content.test.ts'],
-          // PGlite (WASM) is more reliable in child processes than in worker threads.
+          // PGlite and Pyodide (WASM) are more reliable in child processes than in worker threads.
           pool: 'forks',
           testTimeout: 60_000,
           hookTimeout: 60_000,

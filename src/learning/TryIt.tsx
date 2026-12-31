@@ -18,6 +18,8 @@ const TryItHttp = lazy(() => import('./TryItHttp').then((m) => ({ default: m.Try
 const TryItDocker = lazy(() => import('./TryItDocker').then((m) => ({ default: m.TryItDocker })))
 // Part 9 - brings PostgreSQL (PGlite) along, see src/sql/.
 const TryItSql = lazy(() => import('./TryItSql').then((m) => ({ default: m.TryItSql })))
+// Part 13 - real Python (Pyodide) in a worker, see src/python/.
+const TryItPython = lazy(() => import('./TryItPython').then((m) => ({ default: m.TryItPython })))
 
 /**
  * "Probier's selbst" - ein Editor mit Ausführen-Knopf.
@@ -34,6 +36,7 @@ const TryItSql = lazy(() => import('./TryItSql').then((m) => ({ default: m.TryIt
  *   <TryIt id="…" code={…} modus="dockerfile" />  a simulated docker build, see src/docker/ (part 8)
  *   <TryIt id="…" code={…} modus="compose" />  a simulated docker compose up (part 8)
  *   <TryIt id="…" code={…} modus="sql" />      real PostgreSQL on the example database, see src/sql/ (part 9)
+ *   <TryIt id="…" code={…} mode="python" />    real Python with NumPy, see src/python/ (part 13)
  *
  * Der Code wird pro `id` im localStorage gespeichert, damit Eingaben einen
  * Kapitelwechsel überleben.
@@ -122,6 +125,14 @@ export type SqlProps = CommonProps & {
   tests?: SqlTest[]
 }
 
+export type PythonProps = CommonProps & {
+  mode: 'python'
+  /** Python expressions, evaluated after the program. Also available: `output` (what was printed) and `source`. */
+  tests?: Test[]
+  /** Hidden code that runs before the program, in the same module. */
+  setup?: string
+}
+
 export type HttpTestProps = CommonProps & {
   mode: 'http'
   /** The API under test (Java), shown read-only, and its application.properties. */
@@ -132,7 +143,7 @@ export type HttpTestProps = CommonProps & {
 }
 
 /** Die Props aller Modi - `modus` entscheidet, welcher Editor erscheint. */
-export type TryItProps = JsProps | ReactProps | TestProps | JavaProps | SpringProps | DockerProps | SqlProps | HttpTestProps
+export type TryItProps = JsProps | ReactProps | TestProps | JavaProps | SpringProps | DockerProps | SqlProps | PythonProps | HttpTestProps
 
 export function TryIt(props: TryItProps) {
   if (props.mode === 'react') return <TryItReact {...props} />
@@ -142,10 +153,11 @@ export function TryIt(props: TryItProps) {
   if (props.mode === 'http') return <Suspense fallback={<Loading />}><TryItHttp {...props} /></Suspense>
   if (props.mode === 'dockerfile' || props.mode === 'compose') return <Suspense fallback={<Loading />}><TryItDocker {...props} /></Suspense>
   if (props.mode === 'sql') return <Suspense fallback={<Loading />}><TryItSql {...props} /></Suspense>
+  if (props.mode === 'python') return <Suspense fallback={<Loading />}><TryItPython {...props} /></Suspense>
   return <TryItJs {...props} />
 }
 
-/** Placeholder while an editor of part 8 or 9 is loading. */
+/** Placeholder while an editor of part 8, 9 or 13 is loading. */
 function Loading() {
   const t = useTexte()
   return <div className="rounded-xl border border-slate-200 p-4 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">{t.laeuft}</div>

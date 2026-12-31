@@ -4,9 +4,10 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { alleKapitel } from './course'
+import { alleKapitel, kurs, prerequisiteParts } from './course'
 import { glossar } from './glossary'
 import type { UebungsSammlung } from './exercises/types'
+import { SNIPPETS } from './snippets'
 
 // claude/: the lessons of part 10 are data with both languages in one file (curriculum.test.ts checks them).
 const chapterSourcesDe = import.meta.glob<string>(['./**/*.tsx', '!./**/*.en.tsx', '!./demos/**', '!./practice/businessApp/**', '!./project/**', '!./apiProject/**', '!./claude/**'], {
@@ -15,7 +16,7 @@ const chapterSourcesDe = import.meta.glob<string>(['./**/*.tsx', '!./**/*.en.tsx
   eager: true,
 })
 const chapterSourcesEn = import.meta.glob<string>('./**/*.en.tsx', { query: '?raw', import: 'default', eager: true })
-const exerciseModules = import.meta.glob<{ exercises: UebungsSammlung }>('./exercises/{js,ts,react,hooks,practice,java,backend,sql}.ts', { eager: true })
+const exerciseModules = import.meta.glob<{ exercises: UebungsSammlung }>('./exercises/{js,ts,react,hooks,practice,java,backend,sql,python}.ts', { eager: true })
 
 const chapterIds = new Set(alleKapitel.map((k) => k.id))
 const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i)
@@ -105,5 +106,20 @@ describe('glossary', () => {
   it('explains every term in both languages', () => {
     const missing = glossar.filter((g) => !g.erklaerung.de || !g.erklaerung.en).map((g) => g.id)
     expect(missing).toEqual([])
+  })
+})
+
+describe('course pages', () => {
+  it('every course has a code window that fits', () => {
+    expect(Object.keys(SNIPPETS).toSorted()).toEqual(kurs.map((part) => part.id).toSorted())
+    const tooBig = Object.entries(SNIPPETS).filter(([, { code }]) => code.split('\n').length > 11 || code.split('\n').some((line) => line.length > 56))
+    expect(tooBig.map(([id]) => id)).toEqual([])
+  })
+
+  it('names the other courses a course builds on, in course order', () => {
+    const of = (id: string) => prerequisiteParts(kurs.find((part) => part.id === id)!).map((part) => part.id)
+    expect(of('javascript')).toEqual([])
+    expect(of('hooks')).toEqual(['javascript', 'react'])
+    expect(of('claude')).toEqual(['praxis'])
   })
 })

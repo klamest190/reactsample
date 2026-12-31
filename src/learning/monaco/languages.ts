@@ -21,6 +21,7 @@ export const MONACO_LANGUAGES = {
   properties: 'ini',
   http: 'plaintext',
   sql: 'sql',
+  python: 'python',
 } as const satisfies Record<EditorLanguage, string>
 
 /** The Monaco languages we register our own suggestions for. */
@@ -44,6 +45,7 @@ export const EXTENSIONS = {
   properties: 'ini',
   http: 'http',
   sql: 'sql',
+  python: 'py',
 } as const satisfies Record<EditorLanguage, string>
 
 export type ModelInfo = {

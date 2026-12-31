@@ -1,13 +1,12 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
 import type * as Monaco from 'monaco-editor'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
-import { useTheme } from '../context/ThemeContext'
 import { useSprache, useTexte } from '../i18n/LanguageContext'
 import type { EditorControl } from './CodeEditor'
 import { planInsertions, type Step } from './insertion'
 import { monacoReady } from './monaco/setup'
 import { EXTENSIONS, MONACO_LANGUAGES, forgetModel, rememberModel } from './monaco/languages'
-import { THEME_DARK, THEME_LIGHT } from './monaco/themes'
+import { THEME_DARK } from './monaco/themes'
 import type { EditorLanguage } from './modes'
 import type { TypeDiagnostic } from './typeCheck'
 
@@ -63,7 +62,6 @@ export function MonacoEditor({
   onCursor,
   minimap = false,
 }: Props) {
-  const { theme } = useTheme()
   const { sprache } = useSprache()
   const t = useTexte()
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null)
@@ -279,7 +277,7 @@ export function MonacoEditor({
   }
 
   return (
-    <div className="border-b border-slate-200 dark:border-slate-800" style={fill ? { height: '100%' } : { height }}>
+    <div className="dark bg-slate-900" style={fill ? { height: '100%' } : { height }}>
       <Editor
         path={path}
         language={MONACO_LANGUAGES[language]}
@@ -289,7 +287,7 @@ export function MonacoEditor({
           onChange(next ?? '')
         }}
         onMount={onEditorMount}
-        theme={theme === 'dark' ? THEME_DARK : THEME_LIGHT}
+        theme={THEME_DARK}
         loading={<div className="p-3 text-sm text-slate-500 dark:text-slate-400">{t.laeuft}</div>}
         options={options}
       />

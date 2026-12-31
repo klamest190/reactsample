@@ -100,6 +100,8 @@ export function CodeEditor({
   const { sprache: ui } = useSprache()
   const t = useTexte()
   const [popup, setPopup] = useState<Popup | null>(null)
+  // Python indents by four spaces (PEP 8) - and there the indentation is part of the program.
+  const indentStep = language === 'python' ? '    ' : '  '
   const allSuggestions = useMemo(() => suggestionsFor(language, ui), [language, ui])
   const listId = useId()
 
@@ -336,15 +338,15 @@ export function CodeEditor({
     }
     if (e.key === 'Tab' && !e.shiftKey && !tabFreigegeben.current) {
       e.preventDefault()
-      insert(field, '  ')
+      insert(field, indentStep)
       return
     }
     if (e.key === 'Enter' && !e.shiftKey) {
-      // Einrückung der aktuellen Zeile übernehmen, nach { ( [ eine Stufe mehr.
+      // Einrückung der aktuellen Zeile übernehmen, nach { ( [ eine Stufe mehr - in Python auch nach dem Doppelpunkt.
       const before = field.value.slice(0, field.selectionStart)
       const line = before.slice(before.lastIndexOf('\n') + 1)
       const indent = line.match(/^\s*/)![0]
-      const extra = /[{([]\s*$|=>\s*$/.test(line) ? '  ' : ''
+      const extra = /[{([]\s*$|=>\s*$/.test(line) || (language === 'python' && /:\s*(#.*)?$/.test(line)) ? indentStep : ''
       e.preventDefault()
       insert(field, '\n' + indent + extra)
     }
@@ -355,13 +357,14 @@ export function CodeEditor({
 
   return (
     <div
-      className="flex bg-slate-50 font-mono text-code dark:bg-slate-950"
+      // Navy in both colour schemes: the dark: variants inside always apply.
+      className="dark flex bg-slate-900 font-mono text-code text-slate-100 scheme-dark"
       style={{ lineHeight: LINE_HEIGHT + 'px' }}
     >
       <div
         ref={numbersRef}
         aria-hidden
-        className="overflow-hidden border-r border-slate-200 py-3 pr-2 pl-3 text-right text-slate-500 select-none dark:border-slate-800 dark:text-slate-400"
+        className="overflow-hidden border-r border-slate-800 py-3 pr-2 pl-3 text-right text-slate-400 select-none"
         style={{ height }}
       >
         {Array.from({ length: lines }, (_, i) => {
@@ -423,7 +426,7 @@ export function CodeEditor({
           autoComplete="off"
           autoCorrect="off"
           wrap="off"
-          className="relative block w-full resize-none overflow-auto bg-transparent p-3 whitespace-pre text-transparent caret-slate-900 outline-none selection:bg-brand-500/25 dark:caret-white"
+          className="relative block w-full resize-none overflow-auto bg-transparent p-3 whitespace-pre text-transparent caret-white outline-none selection:bg-brand-400/30"
           style={{ height }}
         />
       </div>

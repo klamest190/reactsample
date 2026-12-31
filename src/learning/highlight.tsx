@@ -15,6 +15,8 @@
  *
  * Part 9 adds `sql`: keywords in any case, `--` and block comments, 'strings',
  * "quoted names" and psql meta commands like `\dt`.
+ *
+ * Part 13 adds `python`: `#` comments, triple-quoted strings, f-strings and decorators.
  */
 
 type TokenType =
@@ -31,7 +33,7 @@ type TokenType =
 
 type Token = { type: TokenType; text: string }
 
-export type HighlightMode = 'code' | 'config' | 'sql'
+export type HighlightMode = 'code' | 'config' | 'sql' | 'python'
 
 const KEYWORDS = new Set(
   (
@@ -94,7 +96,7 @@ function tokenisieren(code: string): Token[] {
 
 // --- Config files: Dockerfile, YAML, properties, .http, shell -----------------------------
 
-const INSTRUCTION = /^(\s*)(FROM|RUN|CMD|LABEL|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|HEALTHCHECK|SHELL|STOPSIGNAL|ONBUILD|GET|POST|PUT|PATCH|DELETE|docker|curl|mvn|npm|\$)(?=\s|$)/
+const INSTRUCTION = /^(\s*)(FROM|RUN|CMD|LABEL|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|HEALTHCHECK|SHELL|STOPSIGNAL|ONBUILD|GET|POST|PUT|PATCH|DELETE|docker|curl|mvn|npm|python3?|pip|uv|pytest|source|export|\$)(?=\s|$)/
 const KEY = /^(\s*(?:-\s+)?)([\w.$@-]+)(\s*[:=])/
 const VALUE = /("(?:\\.|[^"\\\n])*"?|'[^'\n]*'?)|(\$\{[^}\n]*\}|--?[\w-]+=?|→|->)|(\b\d+(?:\.\d+)?\b)|(\b(?:true|false|null|AS|as)\b)/g
 
@@ -173,6 +175,57 @@ function tokenizeSql(code: string): Token[] {
   return tokens
 }
 
+// --- Python (part 13) ------------------------------------------------------------------------
+
+const PYTHON_KEYWORDS = new Set(
+  (
+    'and as assert async await break class continue def del elif else except finally for from global if import in is ' +
+    'lambda match case nonlocal not or pass raise return try while with yield'
+  ).split(' '),
+)
+const PYTHON_LITERALS = new Set(['True', 'False', 'None', 'self', 'cls'])
+
+// Groups: 1 comment · 2 string (with its prefix, e.g. f"…") · 3 decorator · 4 number · 5 word
+const PYTHON_PATTERN =
+  /(#[^\n]*)|((?:\b[rbfuRBFU]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(^[ \t]*@[\w.]+)|(\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/gm
+
+function tokenizePython(code: string): Token[] {
+  const tokens: Token[] = []
+  let position = 0
+  for (const match of code.matchAll(PYTHON_PATTERN)) {
+    if (match.index > position) tokens.push({ type: 'text', text: code.slice(position, match.index) })
+    const [text, comment, string, decorator, number, word] = match
+    position = match.index + text.length
+    if (comment) tokens.push({ type: 'comment', text })
+    else if (string) tokens.push({ type: 'string', text })
+    else if (decorator) tokens.push({ type: 'annotation', text })
+    else if (number) tokens.push({ type: 'number', text })
+    else if (word) {
+      // `match` and `case` are only keywords at the start of a line - elsewhere they are names.
+      const soft = (word === 'match' || word === 'case') && !/(^|\n)[ \t]*$/.test(code.slice(0, match.index))
+      const type: TokenType = PYTHON_LITERALS.has(word)
+        ? 'literal'
+        : PYTHON_KEYWORDS.has(word) && !soft
+          ? 'keyword'
+          : /^[A-Z][a-z]/.test(word)
+            ? 'component'
+            : code[position] === '('
+              ? 'function'
+              : 'text'
+      tokens.push({ type, text: word })
+    }
+  }
+  if (position < code.length) tokens.push({ type: 'text', text: code.slice(position) })
+  return tokens
+}
+
+const TOKENIZERS: Record<HighlightMode, (code: string) => Token[]> = {
+  code: tokenisieren,
+  config: tokenizeConfig,
+  sql: tokenizeSql,
+  python: tokenizePython,
+}
+
 // Vollständige Klassennamen, damit der Tailwind-Scanner sie findet.
 const COLORS: Record<TokenType, string> = {
   comment: 'text-slate-500 italic dark:text-slate-400',
@@ -189,7 +242,7 @@ const COLORS: Record<TokenType, string> = {
 
 /** Rendert Code als eingefärbte <span>s - für CodeBlock und CodeEditor. */
 export function HighlightedCode({ code, language = 'code' }: { code: string; language?: HighlightMode }) {
-  return (language === 'config' ? tokenizeConfig(code) : language === 'sql' ? tokenizeSql(code) : tokenisieren(code)).map((t, i) =>
+  return TOKENIZERS[language](code).map((t, i) =>
     t.type === 'text' ? (
       t.text
     ) : (

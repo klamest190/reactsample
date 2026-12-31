@@ -4,14 +4,14 @@ import { useSprache, useTexte, type Sprache } from '../i18n/LanguageContext'
 import { Icon } from './Icon'
 import { Taste } from './Ui'
 import { glossar } from '../course/glossary'
-import { alleKapitel, isProjectPart, PROJECT_PARTS } from '../course/course'
+import { alleKapitel, courseHref, isProjectPart, kurs } from '../course/course'
 
 /**
  * Suche über alles: Kapitel (Titel, Kurztext, Lernziele, Stichworte), Glossar und Projektschritte.
- * Öffnet mit Strg/⌘ + K oder über die Seitenleiste. Bedienbar komplett per Tastatur.
+ * Öffnet mit Strg/⌘ + K oder über die Kopfzeile. Bedienbar komplett per Tastatur.
  */
 
-type Treffer = { art: 'kapitel' | 'glossar' | 'projekt' | 'seite'; ziel: string; titel: string; unter: string; punkte: number }
+type Treffer = { art: 'kurs' | 'kapitel' | 'glossar' | 'projekt' | 'seite'; ziel: string; titel: string; unter: string; punkte: number }
 
 /** Suchtext normalisieren: klein, ohne Akzente - „Überblick“ findet man auch mit „uberblick“. */
 const normal = (s: string) =>
@@ -49,6 +49,17 @@ function suchen(anfrage: string, sprache: Sprache, seiten: { ziel: string; titel
         titel: `${k.nummer} ${k.titel[sprache]}`,
         unter: k.kurz[sprache],
         punkte: punkte + 0.5,
+      })
+  }
+  for (const part of kurs) {
+    const punkte = bewerten(part.titel[sprache], [part.kurztitel[sprache]])
+    if (punkte)
+      treffer.push({
+        art: 'kurs',
+        ziel: courseHref(part.id).slice(2),
+        titel: part.titel[sprache],
+        unter: part.beschreibung[sprache],
+        punkte: punkte + 1,
       })
   }
   for (const e of glossar) {
@@ -91,9 +102,9 @@ function SuchDialog({ schliessen, navigieren }: { schliessen: () => void; navigi
   }, [])
 
   const seiten = [
-    { ziel: '', titel: t.uebersicht },
+    { ziel: '', titel: t.kurse },
+    { ziel: 'uebungen', titel: t.uebungenTitel },
     { ziel: 'glossar', titel: t.glossar },
-    ...PROJECT_PARTS.map((id) => ({ ziel: id, titel: t.projekte[id].name })),
     { ziel: 'playground', titel: t.playground },
   ]
   const treffer = suchen(anfrage, sprache, seiten)
@@ -139,22 +150,15 @@ function SuchDialog({ schliessen, navigieren }: { schliessen: () => void; navigi
     }
   }
 
-  const artStil: Record<Treffer['art'], string> = {
-    kapitel: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
-    glossar: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-    projekt: 'bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300',
-    seite: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  }
-
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 p-4 pt-[10vh] backdrop-blur-sm" onMouseDown={schliessen}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 p-4 pt-[10vh]" onMouseDown={schliessen}>
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t.suche}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
       >
         <div className="flex items-center gap-2 border-b border-slate-200 px-4 dark:border-slate-800">
           <Icon name="suche" className="size-4.5 text-slate-400" />
@@ -193,7 +197,7 @@ function SuchDialog({ schliessen, navigieren }: { schliessen: () => void; navigi
                 onClick={() => oeffnen(tr.ziel)}
                 className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2 ${i === aktiv ? 'bg-brand-50 dark:bg-slate-800' : ''}`}
               >
-                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold ${artStil[tr.art]}`}>
+                <span className="mt-0.5 w-16 shrink-0 text-xs text-slate-600 dark:text-slate-400">
                   {t.sucheArten[tr.art]}
                 </span>
                 <span className="min-w-0">

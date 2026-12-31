@@ -14,6 +14,8 @@ import { SPRING_EXPECTED_FAILURES, springExampleCheck } from '../spring/contents
 import { DOCKER_EXPECTED_FAILURES, dockerExampleCheck } from '../docker/contents'
 import { SQL_EXPECTED_FAILURES, sqlExampleCheck } from '../sql/check'
 import { runSql } from '../sql/client'
+import { PYTHON_EXPECTED_FAILURES, pythonExampleCheck } from '../python/contents'
+import { runPython } from '../python/client'
 import type { Mode as EditorModus } from '../learning/modes'
 import { localized } from '../i18n/localized'
 
@@ -40,6 +42,7 @@ export const EXPECTED_FAILURES: Record<string, string> = {
   ...SPRING_EXPECTED_FAILURES,
   ...DOCKER_EXPECTED_FAILURES,
   ...SQL_EXPECTED_FAILURES,
+  ...PYTHON_EXPECTED_FAILURES,
   'ts-start-fehler': 'zeigt, dass ein Typfehler das Programm nicht aufhält',
 }
 
@@ -256,6 +259,12 @@ export async function checkExample(
   // Part 9: real PostgreSQL in the same worker the editors use.
   if (m.mode === 'sql') {
     const result = await sqlExampleCheck(extra.id ?? '', b, runSql)
+    return result.ok ? null : result.message
+  }
+
+  // Part 13: real Python in the same worker the editors use.
+  if (m.mode === 'python') {
+    const result = await pythonExampleCheck(extra.id ?? '', b, runPython)
     return result.ok ? null : result.message
   }
 

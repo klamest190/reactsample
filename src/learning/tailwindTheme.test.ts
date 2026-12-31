@@ -22,7 +22,7 @@ describe('theme for Tailwind in the browser', () => {
     const own = ownTheme(readFileSync('src/index.css', 'utf8'))
     const theme = readFileSync('node_modules/tailwindcss/theme.css', 'utf8')
     const system = await __unstable__loadDesignSystem(`${theme}\n${own}\n@tailwind utilities;`)
-    const [brand, dark, wide] = system.candidatesToCss(['bg-brand-500', 'dark:bg-tools-500', 'wide:flex'])
+    const [brand, dark, wide] = system.candidatesToCss(['bg-brand-500', 'dark:bg-brand-700', 'wide:flex'])
     expect(brand).toContain('--color-brand-500')
     expect(dark).toContain('.dark')
     expect(wide).toBeNull()

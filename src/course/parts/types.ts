@@ -43,7 +43,7 @@ export type Teil = {
   nummer: number
   titel: Zweisprachig
   kurztitel: Zweisprachig
-  /** Frontend (Browser) oder Backend (Server) - danach gliedern Seitenleiste und Startseite. */
+  /** Frontend (Browser) oder Backend (Server) - the catalogue on the start page is grouped by it. */
   bereich: Bereich
   /** false: the part has no playground (Claude Code practises in its own terminal) - the chapter page links none. */
   playground?: false
